@@ -60,7 +60,7 @@ export function FarmerRegister({ login }: { login?: boolean }) {
                 {lang === l.code && <Check className="size-5 text-forest-700" aria-hidden />}
               </button>))}
           </div>
-          <Button size="lg" className="mt-5 w-full" onClick={() => setStep(1)}>{t("Continue")}</Button>
+          <Button size="lg" className="mt-5 w-full" data-testid="lang-continue" onClick={() => setStep(1)}>{t("Continue")}</Button>
         </div>)}
       {step === 1 && (
         <form onSubmit={(e) => { e.preventDefault(); send(); }} className="space-y-4">
@@ -76,7 +76,7 @@ export function FarmerRegister({ login }: { login?: boolean }) {
         <form onSubmit={(e) => { e.preventDefault(); verify(); }} className="space-y-4">
           {!login && <p className="font-semibold">{t("Step 3 of 3 · Enter the OTP")}</p>}
           <Notice tone="warn" title={t("Simulated OTP — no SMS is sent")}>
-            {t("This free build has no SMS provider. Your demo code is")} <b className="font-display text-xl tracking-[0.3em] tabular-nums">{demo}</b>
+            {t("This free build has no SMS provider. Your demo code is")} <b data-testid="demo-otp" className="font-display text-xl tracking-[0.3em] tabular-nums">{demo}</b>
           </Notice>
           <Field label={t("6-digit OTP")} id="o" error={err}><Input id="o" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} className="text-center text-2xl tracking-[0.4em]" /></Field>
           <Button size="lg" className="w-full" loading={busy} disabled={code.length !== 6}>{login ? t("Log in") : t("Create my free account")}</Button>

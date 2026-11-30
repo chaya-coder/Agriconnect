@@ -5,15 +5,16 @@ import { api, inr, kg } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import { Badge, Button, Card, Empty, ErrorState, Input, Modal, PageTitle, Skeleton, Stat, StatusBadge, cx, useAsync, useToast } from "@/components/ui";
 import { Guard } from "@/components/Guard";
+import { AdminInsights } from "@/components/Insights";
 
 export default function Page() { return <Guard roles={["admin"]}><Admin /></Guard>; }
-const TABS = ["Users", "Listings", "Bids", "Transactions", "Audit log"] as const;
+const TABS = ["Overview", "Users", "Listings", "Bids", "Transactions", "Audit log"] as const;
 type Ask = { title: string; run: (reason: string) => Promise<any> | void; needReason: boolean };
 type P = { ask: (a: Ask) => void; exec: (fn: () => Promise<any>, ok: string, reload: () => void) => Promise<void> };
 
 function Admin() {
   const { t } = useI18n();
-  const [tab, setTab] = useState<(typeof TABS)[number]>("Users");
+  const [tab, setTab] = useState<(typeof TABS)[number]>("Overview");
   const stats = useAsync(() => api<any>("/admin/stats"), []);
   const { toast, node } = useToast();
   const [ask, setAsk] = useState<Ask | null>(null); const [reason, setReason] = useState("");
@@ -31,6 +32,7 @@ function Admin() {
       <div className="flex gap-1 overflow-x-auto rounded-2xl bg-paper-2 p-1.5" role="tablist">
         {TABS.map((x) => <button key={x} role="tab" aria-selected={tab === x} onClick={() => setTab(x)} className={cx("min-h-11 shrink-0 rounded-xl px-4 font-semibold", tab === x ? "bg-white text-forest-800 shadow-soft" : "text-ink-2")}>{t(x)}</button>)}
       </div>
+      {tab === "Overview" && <AdminInsights />}
       {tab === "Users" && <Users ask={setAsk} exec={exec} />}
       {tab === "Listings" && <Listings ask={setAsk} exec={exec} />}
       {tab === "Bids" && <Bids ask={setAsk} exec={exec} />}
@@ -53,7 +55,7 @@ function Table({ q, cols, row, empty }: { q: { data: any[] | null; error: string
   if (q.error) return <ErrorState error={q.error} retry={q.reload} />;
   if (q.loading) return <Skeleton className="h-48" />;
   if (!q.data?.length) return <Empty title={empty} />;
-  return <Card className="!p-0"><div className="overflow-x-auto"><table className="w-full text-sm"><thead className="bg-paper-2/70 text-ink-2"><tr>{cols.map((c) => <th key={c} className="px-4 py-3 text-start font-semibold">{t(c)}</th>)}</tr></thead><tbody className="divide-y divide-line">{q.data.map(row)}</tbody></table></div></Card>;
+  return <Card className="!p-0"><div className="overflow-x-auto" tabIndex={0} role="region" aria-label={t("Data table")}><table className="w-full text-sm"><thead className="bg-paper-2/70 text-ink-2"><tr>{cols.map((c) => <th key={c} className="px-4 py-3 text-start font-semibold">{t(c)}</th>)}</tr></thead><tbody className="divide-y divide-line">{q.data.map(row)}</tbody></table></div></Card>;
 }
 
 function Users({ ask, exec }: P) {

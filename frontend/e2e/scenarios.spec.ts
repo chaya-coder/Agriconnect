@@ -129,6 +129,8 @@ test("E9 admin: verify, suspend, hide, void, cancel — effects visible and audi
   expect((await bid(un, id, 2000)).status).toBe(403);                        // unverified cannot bid
   const a = await sessionFor(browser, admin);
   await a.page.goto("/admin");
+  await expect(a.page.getByRole("heading", { name: "Bids per day (14 days)" })).toBeVisible();   // overview charts
+  await a.page.getByRole("tab", { name: "Users" }).click();
   await a.page.getByRole("row", { name: /Pending Buyer/ }).getByRole("button", { name: "Verify" }).click();
   await expect(a.page.getByText("User verified")).toBeVisible();
   expect((await bid(un, id, 2000)).status).toBe(200);                        // effect visible to the user

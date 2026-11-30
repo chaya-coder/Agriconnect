@@ -6,6 +6,7 @@ import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import { Button, Card, Empty, Eyebrow, Notice, Skeleton, Stat, StatusBadge, useAsync } from "@/components/ui";
 import { Guard } from "@/components/Guard";
+import { BuyerInsights } from "@/components/Insights";
 
 export default function Page() { return <Guard roles={["buyer"]}><Buyer /></Guard>; }
 function Buyer() {
@@ -24,6 +25,7 @@ function Buyer() {
         <Stat icon={<Gavel className="size-5" />} label={t("Awaiting payment")} value={pending.length} />
         <Stat icon={<PackageCheck className="size-5" />} label={t("Completed purchases")} value={tx.data?.filter((x) => x.status === "COMPLETED").length ?? 0} />
       </section>
+      <section><div className="mb-4 flex items-center justify-between"><h2 className="text-2xl text-forest-900">{t("Insights")}</h2><Link href="/reports" className="text-sm font-semibold text-forest-700 underline">{t("Open full report")}</Link></div><BuyerInsights /></section>
       <section><h2 className="mb-4 text-2xl text-forest-900">{t("My transactions")}</h2>
         {tx.loading ? <Skeleton className="h-24" /> : !tx.data?.length ? <Empty title={t("No accepted bids yet")} hint={t("When a farmer accepts your bid, you pay here from your wallet.")} action={<Link href="/listings"><Button size="lg">{t("Browse live lots")}</Button></Link>} /> :
           <Card className="!p-0"><ul className="divide-y divide-line">{tx.data.map((x) => <li key={x.id}><Link href={`/transactions/${x.id}`} className="flex flex-wrap items-center justify-between gap-3 p-4 hover:bg-paper"><div><p className="font-semibold">{t(x.crop)} · {kg(x.quantity_kg)}</p><p className="text-sm text-ink-3">{x.farmer}</p></div><div className="flex items-center gap-4"><span className="font-display text-xl tabular-nums">{inr(x.amount)}</span><StatusBadge s={x.status} /></div></Link></li>)}</ul></Card>}</section>

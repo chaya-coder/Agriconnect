@@ -60,7 +60,7 @@ function Compare({ ids, open, onClose }: { ids: number[]; open: boolean; onClose
   const q = useAsync(() => (open && ids.length >= 2 ? api<any>(`/store/compare?ids=${ids.join(",")}`) : Promise.resolve(null)), [open, ids.join(",")]);
   return (
     <Modal open={open} onClose={onClose} title={t("Compare products")}>
-      {!q.data ? <Skeleton className="h-40" /> : <div className="overflow-x-auto"><table className="w-full text-sm"><thead><tr><th className="py-2 pe-3 text-start text-ink-3"></th>{q.data.items.map((p: any) => <th key={p.id} className="px-2 py-2 text-start font-display text-lg text-forest-900">{p.name}</th>)}</tr></thead>
+      {!q.data ? <Skeleton className="h-40" /> : <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={t("Compare products")}><table className="w-full text-sm"><thead><tr><th className="py-2 pe-3 text-start text-ink-3"></th>{q.data.items.map((p: any) => <th key={p.id} className="px-2 py-2 text-start font-display text-lg text-forest-900">{p.name}</th>)}</tr></thead>
         <tbody className="divide-y divide-line">
           <tr><td className="py-2 pe-3 text-ink-3">{t("Price")}</td>{q.data.items.map((p: any) => <td key={p.id} className="px-2 font-semibold tabular-nums">{inr(p.price)}</td>)}</tr>
           <tr><td className="py-2 pe-3 text-ink-3">{t("Farmer discount")}</td>{q.data.items.map((p: any) => <td key={p.id} className="px-2">{Number(p.farmer_discount_pct)}%</td>)}</tr>

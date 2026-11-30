@@ -5,6 +5,7 @@ import { api } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import { Badge, Button, Card, Empty, ErrorState, Notice, PageTitle, Skeleton, useAsync } from "@/components/ui";
 import { Guard } from "@/components/Guard";
+import { PointsChart } from "@/components/Insights";
 
 export default function Page() { return <Guard roles={["farmer"]}><Rewards /></Guard>; }
 function Rewards() {
@@ -21,6 +22,7 @@ function Rewards() {
           <Card tone="amber"><p className="flex items-center gap-2 text-amber-700"><Hourglass className="size-4" aria-hidden />{t("Pending points")}</p><p className="font-display text-7xl tabular-nums text-forest-900">{d.balance.pending}</p><p className="mt-1 text-ink-2">{t("From accepted sales. Confirmed when the buyer confirms delivery; voided if the sale is cancelled or refunded.")}</p></Card>
         </div>
         <Notice tone="info"><span className="flex items-start gap-2"><Info className="mt-0.5 size-4 shrink-0" aria-hidden />{d.note}</span></Notice>
+        <PointsChart />
         <section><h2 className="mb-4 text-2xl text-forest-900">{t("How to earn")}</h2>
           <Card className="!p-0"><ul className="divide-y divide-line">{d.rules.map((r: any) => <li key={r.action} className="flex items-center justify-between gap-4 p-4"><div><p className="font-semibold">{t(r.action)}</p><p className="text-sm text-ink-3">{t(r.note)}</p></div><Badge tone="green">+{r.points}</Badge></li>)}</ul></Card></section>
         <section><h2 className="mb-4 text-2xl text-forest-900">{t("Points history")}</h2>

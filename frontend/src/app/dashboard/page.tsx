@@ -9,6 +9,7 @@ import { useI18n } from "@/lib/i18n";
 import { Button, Card, Empty, Eyebrow, Notice, Skeleton, Stat, StatusBadge, useAsync } from "@/components/ui";
 import { Guard } from "@/components/Guard";
 import { Countdown } from "@/components/Countdown";
+import { FarmerInsights } from "@/components/Insights";
 
 export default function Page() { return <Guard roles={["farmer"]}><Suspense><Dash /></Suspense></Guard>; }
 
@@ -42,6 +43,11 @@ function Dash() {
         <Stat icon={<Sprout className="size-5" />} label={t("Live listings")} value={live.length} />
         <Stat icon={<Gavel className="size-5" />} label={t("Buyers bidding")} value={totalBids} />
         <Stat icon={<Package className="size-5" />} label={t("Completed sales")} value={done} />
+      </section>
+
+      <section aria-labelledby="ins">
+        <div className="mb-4 flex items-center justify-between"><h2 id="ins" className="text-2xl text-forest-900">{t("Insights")}</h2><Link href="/reports" className="text-sm font-semibold text-forest-700 underline">{t("Open full report")}</Link></div>
+        <FarmerInsights />
       </section>
 
       <section aria-labelledby="ml">

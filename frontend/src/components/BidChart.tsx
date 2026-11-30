@@ -15,8 +15,8 @@ export function BidChart({ series, minPrice }: { series: P[]; minPrice?: number 
     stepped: "before" as const, pointRadius: 4, pointHoverRadius: 6, borderWidth: 2.5, borderDash: dash, tension: 0,
   });
   return (
-    <div className="h-64" role="img" aria-label={t("Chart of bid prices over time, by delivery term")}>
-      <Line
+    <div className="h-64">
+      <Line role="img" aria-label={t("Chart of bid prices over time, by delivery term")}
         data={{ labels, datasets: [mk("PICKUP", "#1d5a3a", t("Buyer pickup")), mk("DELIVER", "#b7791f", t("Farmer delivers"), [6, 4])] }}
         options={{
           responsive: true, maintainAspectRatio: false, interaction: { mode: "index", intersect: false },

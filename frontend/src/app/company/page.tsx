@@ -6,6 +6,7 @@ import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import { Badge, Button, Card, Empty, ErrorState, Field, Input, Modal, Notice, PageTitle, Select, Skeleton, Stat, StatusBadge, Textarea, useAsync, useToast } from "@/components/ui";
 import { Guard } from "@/components/Guard";
+import { CompanyInsights } from "@/components/Insights";
 
 export default function Page() { return <Guard roles={["company"]}><Company /></Guard>; }
 
@@ -27,6 +28,8 @@ function Company() {
         <Stat label={t("Products")} value={d?.products.length ?? "…"} /><Stat label={t("Active offers")} value={d?.offers.filter((o: any) => o.active).length ?? "…"} />
         <Stat label={t("Orders")} value={d?.orders.length ?? "…"} /><Stat tone="green" icon={<Gift className="size-5" />} label={t("Points redeemed")} value={d?.redemptions.points ?? "…"} sub={d && `${d.redemptions.count} ${t("redemptions")}`} />
       </section>
+
+      <section><h2 className="mb-3 text-2xl text-forest-900">{t("Sales insights")}</h2><CompanyInsights /></section>
 
       <section><h2 className="mb-3 text-2xl text-forest-900">{t("Offers & discounts")}</h2>
         {!d ? <Skeleton className="h-24" /> : !d.offers.length ? <Empty title={t("No offers yet")} hint={t("Create a discount on one of your products.")} /> :

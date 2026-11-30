@@ -5,5 +5,30 @@
   "rejected": [
    "Your {crop} lot has no active bids yet."
   ]
+ },
+ "as": {
+  "translated": 618,
+  "total": 619,
+  "rejected": [
+   "For {crop} at {market}, no model beat the simple baseline on past data, so I am showing the baseline: about ₹{f1} per quintal (last known price carried forward). Treat it as a rough guide only."
+  ]
+ },
+ "bn": {
+  "translated": 612,
+  "total": 619,
+  "rejected": [
+   "Pay within {t}",
+   "Namaste, {name}",
+   "{n} points pending",
+   "I do not have data for {crop} yet.",
+   "Average modal price across {n} markets:",
+   "Your {crop} lot has no active bids yet.",
+   "There is not enough history for {crop} at {market} to forecast reliably."
+  ]
+ },
+ "gu": {
+  "translated": 619,
+  "total": 619,
+  "rejected": []
  }
 }

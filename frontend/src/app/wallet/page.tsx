@@ -6,6 +6,7 @@ import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import { Badge, Button, Card, Empty, ErrorState, Input, Label, Modal, Notice, PageTitle, Skeleton, useAsync, useToast } from "@/components/ui";
 import { Guard } from "@/components/Guard";
+import { WalletChart } from "@/components/Insights";
 
 export default function Page() { return <Guard roles={["buyer"]}><Wallet /></Guard>; }
 
@@ -42,6 +43,7 @@ function Wallet() {
       </Card>
       <Notice tone="info"><span className="mt-0">{w.data?.label ?? ""} · {t("Free build: there is no real payment gateway.")}</span></Notice>
 
+      <div className="mt-6"><WalletChart key={w.data?.history.length} /></div>
       <h2 className="mb-3 mt-8 text-2xl text-forest-900">{t("History")}</h2>
       {w.loading ? <Skeleton className="h-40" /> : !w.data?.history.length ? <Empty title={t("No wallet activity yet")} hint={t("Top-ups, payments and refunds will appear here.")} icon={<Receipt className="size-6" />} /> :
         <Card className="!p-0"><ul className="divide-y divide-line">{w.data.history.map((e: any) => { const [label, I] = kindMeta[e.kind] ?? [e.kind, Receipt]; const pos = Number(e.amount) > 0; return (

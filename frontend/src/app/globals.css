@@ -8,8 +8,8 @@
   --color-paper-2: #f3eee2;
   --color-card: #ffffff;
   --color-ink: #1b2a22;
-  --color-ink-2: #4a5a51;
-  --color-ink-3: #6b7a71;
+  --color-ink-2: #3f4f46;
+  --color-ink-3: #55655b;
   --color-line: #e4ddcb;
   --color-forest-950: #0f2a1c;
   --color-forest-900: #123524;
@@ -79,3 +79,11 @@ html[data-script="Perso-Arabic"] { --font-sans: var(--font-arab), var(--font-bod
 html[data-script="Ol Chiki"] { --font-sans: var(--font-olck), var(--font-body), sans-serif; --font-display: var(--font-olck), serif; }
 html[data-script="Meitei Mayek"] { --font-sans: var(--font-mtei), var(--font-body), sans-serif; --font-display: var(--font-mtei), serif; }
 html:not([data-script="Latin"]) h1, html:not([data-script="Latin"]) h2, html:not([data-script="Latin"]) h3 { letter-spacing: 0; line-height: 1.25; }
+
+/* Printable reports: hide app chrome, keep charts and tables */
+@media print {
+  header, nav, .fixed, .no-print, [aria-label="Skip to content"] { display: none !important; }
+  body { background: #fff !important; }
+  main { padding: 0 !important; max-width: none !important; }
+  .break-inside-avoid { break-inside: avoid; }
+}

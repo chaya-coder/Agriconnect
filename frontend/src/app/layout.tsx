@@ -10,13 +10,20 @@ const head = Fraunces({ variable: "--font-head", subsets: ["latin"], axes: ["SOF
 const body = Figtree({ variable: "--font-body", subsets: ["latin"] });
 
 // One font per script; @font-face unicode-range makes the browser fetch a script font only when that script is on screen.
-const sc = (f: any, v: string, subset: string) => f({ variable: v, subsets: [subset], preload: false, display: "swap" });
-const SCRIPT_FONTS = [
-  sc(Noto_Sans_Devanagari, "--font-deva", "devanagari"), sc(Noto_Sans_Bengali, "--font-beng", "bengali"), sc(Noto_Sans_Gujarati, "--font-gujr", "gujarati"),
-  sc(Noto_Sans_Gurmukhi, "--font-guru", "gurmukhi"), sc(Noto_Sans_Kannada, "--font-knda", "kannada"), sc(Noto_Sans_Malayalam, "--font-mlym", "malayalam"),
-  sc(Noto_Sans_Oriya, "--font-orya", "oriya"), sc(Noto_Sans_Tamil, "--font-taml", "tamil"), sc(Noto_Sans_Telugu, "--font-telu", "telugu"),
-  sc(Noto_Naskh_Arabic, "--font-arab", "arabic"), sc(Noto_Sans_Ol_Chiki, "--font-olck", "ol-chiki"), sc(Noto_Sans_Meetei_Mayek, "--font-mtei", "meetei-mayek"),
-];
+// (next/font requires each loader call to be a literal at module scope.)
+const deva = Noto_Sans_Devanagari({ variable: "--font-deva", subsets: ["devanagari"], preload: false, display: "swap" });
+const beng = Noto_Sans_Bengali({ variable: "--font-beng", subsets: ["bengali"], preload: false, display: "swap" });
+const gujr = Noto_Sans_Gujarati({ variable: "--font-gujr", subsets: ["gujarati"], preload: false, display: "swap" });
+const guru = Noto_Sans_Gurmukhi({ variable: "--font-guru", subsets: ["gurmukhi"], preload: false, display: "swap" });
+const knda = Noto_Sans_Kannada({ variable: "--font-knda", subsets: ["kannada"], preload: false, display: "swap" });
+const mlym = Noto_Sans_Malayalam({ variable: "--font-mlym", subsets: ["malayalam"], preload: false, display: "swap" });
+const orya = Noto_Sans_Oriya({ variable: "--font-orya", subsets: ["oriya"], preload: false, display: "swap" });
+const taml = Noto_Sans_Tamil({ variable: "--font-taml", subsets: ["tamil"], preload: false, display: "swap" });
+const telu = Noto_Sans_Telugu({ variable: "--font-telu", subsets: ["telugu"], preload: false, display: "swap" });
+const arab = Noto_Naskh_Arabic({ variable: "--font-arab", subsets: ["arabic"], preload: false, display: "swap" });
+const olck = Noto_Sans_Ol_Chiki({ variable: "--font-olck", subsets: ["ol-chiki"], preload: false, display: "swap" });
+const mtei = Noto_Sans_Meetei_Mayek({ variable: "--font-mtei", subsets: ["meetei-mayek"], preload: false, display: "swap" });
+const SCRIPT_FONTS = [deva, beng, gujr, guru, knda, mlym, orya, taml, telu, arab, olck, mtei];
 
 export const metadata: Metadata = {
   title: "AgriConnect AI — Farmers trade directly, fairly",

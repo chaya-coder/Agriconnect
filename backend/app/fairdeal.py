@@ -3,7 +3,7 @@
 estimated net = price * bid_qty(quintals) - transport - handling - other
 Pure functions; the agent only explains these numbers, never computes them.
 """
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from decimal import Decimal, ROUND_HALF_UP
 from math import radians, sin, cos, asin, sqrt
 
@@ -76,8 +76,8 @@ def rank(bids: list[BidInput], lot_kg: Decimal, a: Assumptions | None = None) ->
         insight = {
             "reversal": True, "highest_price_bid": top_price["bid_id"], "best_net_bid": top_net["bid_id"],
             "net_per_qtl_gain": diff,
-            "text": (f"{top_net['buyer']}'s lower price (Rs {top_net['price']}/qtl) leaves an estimated "
-                     f"Rs {diff}/qtl MORE than {top_price['buyer']}'s highest price (Rs {top_price['price']}/qtl)."),
+            "text": (f"{top_net['buyer']}'s lower price (₹{top_net['price']:,.0f}/qtl) leaves an estimated "
+                     f"₹{diff:,.0f}/qtl MORE than {top_price['buyer']}'s highest price (₹{top_price['price']:,.0f}/qtl)."),
         }
     return {
         "rows": by_net, "insight": insight,

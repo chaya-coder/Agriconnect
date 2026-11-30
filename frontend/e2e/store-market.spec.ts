@@ -81,8 +81,8 @@ test("E8 market dashboard shows sources, history, trend, forecast and labels", a
   await expect(f.page.getByRole("img", { name: "Price history chart" })).toBeVisible();      // history
   await expect(f.page.getByText("Forecast", { exact: true }).first()).toBeVisible();
   await expect(f.page.getByText(/Time-ordered validation/)).toBeVisible();                   // honest evaluation
-  await expect(f.page.getByRole("cell", { name: "Naive baseline" })).toBeVisible();
-  await expect(f.page.getByText("MAE")).toBeVisible();
+  await expect(f.page.getByRole("cell", { name: "Naive baseline" }).first()).toBeVisible();
+  await expect(f.page.getByText("MAE").first()).toBeVisible();
   await expect(f.page.getByText(/not a guarantee/i)).toBeVisible();
   await expect(f.page.getByText("Proxy", { exact: true })).toBeVisible();                                     // demand proxy label
   await expect(f.page.getByRole("heading", { name: "Where to sell" })).toBeVisible();

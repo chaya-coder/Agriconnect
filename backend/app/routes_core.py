@@ -18,6 +18,8 @@ from .fairdeal import BidInput, Assumptions, rank, haversine_km
 from .models import User, Otp, Listing, Bid, Txn, ChatMessage, Notification, now
 from .schemas import *
 
+_RELAX = 100 if os.environ.get("DEMO_RELAX_LIMITS") == "1" else 1      # only the scripted demo/E2E start sets this; production keeps the strict limits
+
 router = APIRouter()
 
 
@@ -51,15 +53,16 @@ def _otp_error(status: int, code: str, message: str, **extra):
 
 @router.post("/auth/otp/request")
 def otp_request(body: OtpRequest, request: Request, db: Session = Depends(get_db)):
-    rate_limit(f"otp-ip:{client_ip(request)}", 30, 600, "Too many code requests from this device. Try again later.")
+    rate_limit(f"otp-ip:{client_ip(request)}", 30 * _RELAX, 600, "Too many code requests from this device. Try again later.")
     db.execute(text("SELECT pg_advisory_xact_lock(hashtext(:k))"), {"k": f"otp:{body.phone}"})      # serialise per number: no two codes inside the cooldown
     t = now()
     recent = db.execute(select(Otp).where(Otp.phone == body.phone, Otp.expires_at > t - timedelta(seconds=OTP_TTL)).order_by(Otp.id.desc())).scalars().all()
-    if recent:
+    scripted = _RELAX > 1 and request.headers.get("x-agriconnect-dev") == "1"      # scripted E2E helpers only (demo start + header); browsers and production keep the cooldown
+    if recent and not scripted:
         wait = OTP_COOLDOWN - (t - (recent[0].expires_at - timedelta(seconds=OTP_TTL))).total_seconds()
         if wait > 0:
             _otp_error(429, "cooldown", f"Please wait {int(wait) + 1} seconds before asking for another code.", retry_after=int(wait) + 1)
-    if len(recent) >= OTP_MAX_REQUESTS:
+    if len(recent) >= OTP_MAX_REQUESTS and not scripted:
         _otp_error(429, "too_many_requests", "Too many codes requested. Please try again in a few minutes.", retry_after=300)
     for old in db.execute(select(Otp).where(Otp.phone == body.phone, Otp.used.is_(False)).with_for_update()).scalars():
         old.used = True                      # only the newest code can ever work
@@ -129,8 +132,8 @@ _DUMMY_HASH = hash_password("not-a-real-password")
 @router.post("/auth/login")
 def login(body: Login, request: Request, db: Session = Depends(get_db)):
     email = body.email.strip().lower()
-    rate_limit(f"login-ip:{client_ip(request)}", 40, 300, "Too many sign-in attempts from this device. Try again in a few minutes.")
-    rate_limit(f"login-acct:{email}", 10, 900, "Too many sign-in attempts for this account. Try again in 15 minutes.")
+    rate_limit(f"login-ip:{client_ip(request)}", 40 * _RELAX, 300, "Too many sign-in attempts from this device. Try again in a few minutes.")
+    rate_limit(f"login-acct:{email}", 10 * _RELAX, 900, "Too many sign-in attempts for this account. Try again in 15 minutes.")
     u = db.execute(select(User).where(User.email == email)).scalar_one_or_none()
     ok = check_password(body.password, u.password_hash if u else _DUMMY_HASH)         # always hash: response time must not reveal whether the account exists
     if not u or not ok:

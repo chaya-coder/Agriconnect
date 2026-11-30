@@ -4,7 +4,8 @@
       "C:\\Program Files\\nodejs\\node.exe",
       "E:\\Agriconnect\\frontend\\node_modules\\@playwright\\test\\cli.js",
       "test",
-      "--reporter=json"
+      "--workers=1",
+      "--reporter=line,json"
     ],
     "configFile": "E:\\Agriconnect\\frontend\\playwright.config.ts",
     "rootDir": "E:/Agriconnect/frontend/e2e",
@@ -71,6 +72,9 @@
     "quiet": false,
     "reporter": [
       [
+        "line"
+      ],
+      [
         "json"
       ]
     ],
@@ -109,12 +113,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 29478,
+                  "duration": 53802,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-30T13:26:57.017Z",
+                  "startTime": "2026-11-30T22:28:36.752Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -143,12 +147,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 35417,
+                  "duration": 36105,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-30T13:27:26.756Z",
+                  "startTime": "2026-11-30T22:29:30.900Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -177,12 +181,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 3338,
+                  "duration": 4248,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-30T13:28:02.207Z",
+                  "startTime": "2026-11-30T22:30:07.037Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -219,12 +223,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 6666,
+                  "duration": 5676,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-30T13:28:05.611Z",
+                  "startTime": "2026-11-30T22:30:11.324Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -253,12 +257,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 2651,
+                  "duration": 2569,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-30T13:28:12.321Z",
+                  "startTime": "2026-11-30T22:30:17.025Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -295,12 +299,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 15244,
+                  "duration": 27148,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-30T13:28:15.028Z",
+                  "startTime": "2026-11-30T22:30:19.649Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -329,12 +333,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 14861,
+                  "duration": 22725,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-30T13:28:32.812Z",
+                  "startTime": "2026-11-30T22:30:49.213Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -363,12 +367,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 15052,
+                  "duration": 25352,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-30T13:28:47.709Z",
+                  "startTime": "2026-11-30T22:31:11.967Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -397,12 +401,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 13661,
+                  "duration": 24038,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-30T13:29:02.801Z",
+                  "startTime": "2026-11-30T22:31:37.357Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -431,12 +435,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 13693,
+                  "duration": 23956,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-30T13:29:16.495Z",
+                  "startTime": "2026-11-30T22:32:01.428Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -465,12 +469,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 15877,
+                  "duration": 25340,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-30T13:29:30.229Z",
+                  "startTime": "2026-11-30T22:32:25.421Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -499,12 +503,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 10322,
+                  "duration": 9939,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-30T13:29:46.151Z",
+                  "startTime": "2026-11-30T22:32:50.809Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -533,12 +537,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 10228,
+                  "duration": 10025,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-30T13:29:56.516Z",
+                  "startTime": "2026-11-30T22:33:00.788Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -567,12 +571,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 10443,
+                  "duration": 10023,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-30T13:30:06.790Z",
+                  "startTime": "2026-11-30T22:33:10.850Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -601,12 +605,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 11954,
+                  "duration": 9580,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-30T13:30:17.278Z",
+                  "startTime": "2026-11-30T22:33:20.907Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -635,12 +639,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 11084,
+                  "duration": 9462,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-30T13:30:29.277Z",
+                  "startTime": "2026-11-30T22:33:30.520Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -669,12 +673,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 6756,
+                  "duration": 6640,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-30T13:30:40.417Z",
+                  "startTime": "2026-11-30T22:33:40.012Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -703,12 +707,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 3321,
+                  "duration": 3547,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-30T13:30:47.213Z",
+                  "startTime": "2026-11-30T22:33:46.685Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -737,12 +741,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 3874,
+                  "duration": 3506,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-30T13:30:50.576Z",
+                  "startTime": "2026-11-30T22:33:50.272Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -771,12 +775,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 3466,
+                  "duration": 3155,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-30T13:30:54.517Z",
+                  "startTime": "2026-11-30T22:33:53.814Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -805,12 +809,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 12696,
+                  "duration": 47382,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-30T13:30:58.031Z",
+                  "startTime": "2026-11-30T22:33:57.002Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -839,12 +843,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1139,
+                  "duration": 956,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-30T13:31:10.768Z",
+                  "startTime": "2026-11-30T22:34:44.412Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -855,6 +859,40 @@
           "id": "9ed301609ae7c87d14a9-08ebb06723ad73507774",
           "file": "demo-data.spec.ts",
           "line": 124,
+          "column": 1
+        },
+        {
+          "title": "profile switcher: one-click sign-in for every role, credentials shown, header switching",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 7608,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T22:34:45.400Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9ed301609ae7c87d14a9-2d14e98dada404f36780",
+          "file": "demo-data.spec.ts",
+          "line": 133,
           "column": 1
         }
       ]
@@ -881,12 +919,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 19531,
+                  "duration": 15691,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-30T13:31:11.966Z",
+                  "startTime": "2026-11-30T22:34:53.052Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -915,12 +953,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 17624,
+                  "duration": 17737,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-30T13:31:31.577Z",
+                  "startTime": "2026-11-30T22:35:08.798Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -932,6 +970,150 @@
           "file": "e1-trade.spec.ts",
           "line": 7,
           "column": 3
+        }
+      ]
+    },
+    {
+      "title": "features.spec.ts",
+      "file": "features.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "market: PriceNet shows a range, algorithm weights, honest baseline label and real-data evidence",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1539,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T22:35:26.637Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "85b3cc1667c06e9efc8f-fc091eeaa0dcefc32eb9",
+          "file": "features.spec.ts",
+          "line": 17,
+          "column": 1
+        },
+        {
+          "title": "listing: WaitWise advises the farmer, responds to the urgency slider, and is hidden from buyers",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4706,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T22:35:30.897Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "85b3cc1667c06e9efc8f-b31be2aac09a6eeb970a",
+          "file": "features.spec.ts",
+          "line": 32,
+          "column": 1
+        },
+        {
+          "title": "TrustShield: admin risk queue explains the flagged buyer and reviews are audited; farmer sees the flag on the bid",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3673,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T22:35:35.694Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "85b3cc1667c06e9efc8f-e5dd0d2f991f4911d038",
+          "file": "features.spec.ts",
+          "line": 54,
+          "column": 1
+        },
+        {
+          "title": "KrishiPool: join a nearby pool, truckload reached, the lead lists one lot, statement hidden from outsiders",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5530,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T22:35:39.476Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "85b3cc1667c06e9efc8f-d8efe08d4d73adab7f50",
+          "file": "features.spec.ts",
+          "line": 90,
+          "column": 1
         }
       ]
     },
@@ -957,12 +1139,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 62,
+                  "duration": 72,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-30T13:31:49.312Z",
+                  "startTime": "2026-11-30T22:35:45.101Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -999,12 +1181,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 7598,
+                      "duration": 7748,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-30T13:31:49.468Z",
+                      "startTime": "2026-11-30T22:35:45.261Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1033,12 +1215,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 7659,
+                      "duration": 8147,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-30T13:31:57.139Z",
+                      "startTime": "2026-11-30T22:35:53.121Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1067,12 +1249,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 7676,
+                      "duration": 8416,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-30T13:32:04.875Z",
+                      "startTime": "2026-11-30T22:36:01.360Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1101,12 +1283,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 8119,
+                      "duration": 7466,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-30T13:32:12.629Z",
+                      "startTime": "2026-11-30T22:36:09.885Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1135,12 +1317,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 9745,
+                      "duration": 7282,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-30T13:32:20.857Z",
+                      "startTime": "2026-11-30T22:36:17.448Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1169,12 +1351,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 9989,
+                      "duration": 7339,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-30T13:32:30.759Z",
+                      "startTime": "2026-11-30T22:36:24.816Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1203,12 +1385,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 9877,
+                      "duration": 7367,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-30T13:32:40.941Z",
+                      "startTime": "2026-11-30T22:36:32.245Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1237,12 +1419,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 9297,
+                      "duration": 7320,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-30T13:32:51.009Z",
+                      "startTime": "2026-11-30T22:36:39.728Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1271,12 +1453,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 7773,
+                      "duration": 7429,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-30T13:33:00.457Z",
+                      "startTime": "2026-11-30T22:36:47.141Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1305,12 +1487,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 7468,
+                      "duration": 8006,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-30T13:33:08.355Z",
+                      "startTime": "2026-11-30T22:36:54.695Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1339,12 +1521,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 7695,
+                      "duration": 7571,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-30T13:33:15.967Z",
+                      "startTime": "2026-11-30T22:37:02.820Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1373,12 +1555,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 7606,
+                      "duration": 7507,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-30T13:33:23.845Z",
+                      "startTime": "2026-11-30T22:37:10.525Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1407,12 +1589,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 7838,
+                      "duration": 8669,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-30T13:33:31.575Z",
+                      "startTime": "2026-11-30T22:37:18.147Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1441,12 +1623,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 8038,
+                      "duration": 8302,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-30T13:33:39.554Z",
+                      "startTime": "2026-11-30T22:37:27.002Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1475,12 +1657,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 8249,
+                      "duration": 7665,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-30T13:33:47.776Z",
+                      "startTime": "2026-11-30T22:37:35.444Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1509,12 +1691,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 7745,
+                      "duration": 7744,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-30T13:33:56.221Z",
+                      "startTime": "2026-11-30T22:37:43.258Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1543,12 +1725,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 7810,
+                      "duration": 7782,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-30T13:34:04.130Z",
+                      "startTime": "2026-11-30T22:37:51.208Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1577,12 +1759,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 7888,
+                      "duration": 7801,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-30T13:34:12.112Z",
+                      "startTime": "2026-11-30T22:37:59.163Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1611,12 +1793,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 7479,
+                      "duration": 7627,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-30T13:34:20.193Z",
+                      "startTime": "2026-11-30T22:38:07.147Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1645,12 +1827,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 7679,
+                      "duration": 7690,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-30T13:34:27.879Z",
+                      "startTime": "2026-11-30T22:38:14.941Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1679,12 +1861,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 7847,
+                      "duration": 7747,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-30T13:34:35.737Z",
+                      "startTime": "2026-11-30T22:38:22.785Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1713,12 +1895,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 14820,
+                      "duration": 7532,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-30T13:34:43.778Z",
+                      "startTime": "2026-11-30T22:38:30.704Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1747,12 +1929,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 10041,
+                      "duration": 7675,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-30T13:34:58.857Z",
+                      "startTime": "2026-11-30T22:38:38.423Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1766,6 +1948,428 @@
               "column": 5
             }
           ]
+        }
+      ]
+    },
+    {
+      "title": "otp.spec.ts",
+      "file": "otp.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "new farmer: mobile -> Get OTP -> Fill code -> account created free, language kept",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3620,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T22:38:46.294Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9b374fa8c0a9142bab62-e2b43f9cc8857b8f2cd9",
+          "file": "otp.spec.ts",
+          "line": 13,
+          "column": 1
+        },
+        {
+          "title": "an existing farmer signs in by typing the code (auto-submits at the 6th digit, no welcome banner)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2862,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T22:38:50.112Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9b374fa8c0a9142bab62-b72d88cf48fd998bb3ef",
+          "file": "otp.spec.ts",
+          "line": 31,
+          "column": 1
+        },
+        {
+          "title": "wrong code shows tries left and clears the box; a pasted code with spaces then works",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2998,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T22:38:53.229Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9b374fa8c0a9142bab62-06c936c8f02ec086d287",
+          "file": "otp.spec.ts",
+          "line": 40,
+          "column": 1
+        },
+        {
+          "title": "five wrong tries lock the code; a new code is offered and works; resend countdown is shown",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 53349,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mpage\u001b[39m\u001b[2m).\u001b[22mtoHaveURL\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nExpected pattern: \u001b[32m/dashboard/\u001b[39m\nReceived string:  \u001b[31m\"http://localhost:3000/register\"\u001b[39m\nTimeout: 30000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveURL\" with timeout 30000ms\u001b[22m\n\u001b[2m    63 × locator resolved to <html lang=\"en\" dir=\"ltr\" data-script=\"Latin\" class=\"ljby7W_variable _6F4JWG_variable Yf96PG_variable _3G8AAW_variable ro1sjW_variable gNHmVq_variable IEevEG_variable sR7gLG_variable u_x-dW_variable q4USFW_variable dgOe5W_variable _18ZvXq_variable L2uubG_variable Q6ti1G_variable\">…</html>\u001b[22m\n\u001b[2m       - unexpected value \"http://localhost:3000/register\"\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mpage\u001b[39m\u001b[2m).\u001b[22mtoHaveURL\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nExpected pattern: \u001b[32m/dashboard/\u001b[39m\nReceived string:  \u001b[31m\"http://localhost:3000/register\"\u001b[39m\nTimeout: 30000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveURL\" with timeout 30000ms\u001b[22m\n\u001b[2m    63 × locator resolved to <html lang=\"en\" dir=\"ltr\" data-script=\"Latin\" class=\"ljby7W_variable _6F4JWG_variable Yf96PG_variable _3G8AAW_variable ro1sjW_variable gNHmVq_variable IEevEG_variable sR7gLG_variable u_x-dW_variable q4USFW_variable dgOe5W_variable _18ZvXq_variable L2uubG_variable Q6ti1G_variable\">…</html>\u001b[22m\n\u001b[2m       - unexpected value \"http://localhost:3000/register\"\u001b[22m\n\n    at E:\\Agriconnect\\frontend\\e2e\\otp.spec.ts:72:22",
+                    "location": {
+                      "file": "E:\\Agriconnect\\frontend\\e2e\\otp.spec.ts",
+                      "column": 22,
+                      "line": 72
+                    },
+                    "snippet": " \u001b[90m 70 |\u001b[39m   \u001b[36mconst\u001b[39m fresh \u001b[33m=\u001b[39m (\u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgetByTestId(\u001b[32m\"demo-otp\"\u001b[39m)\u001b[33m.\u001b[39mtextContent())\u001b[33m!\u001b[39m\u001b[33m.\u001b[39mtrim()\u001b[33m;\u001b[39m\n \u001b[90m 71 |\u001b[39m   \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mlocator(\u001b[32m\"#o\"\u001b[39m)\u001b[33m.\u001b[39mfill(fresh)\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 72 |\u001b[39m   \u001b[36mawait\u001b[39m expect(page)\u001b[33m.\u001b[39mtoHaveURL(\u001b[35m/dashboard/\u001b[39m\u001b[33m,\u001b[39m { timeout\u001b[33m:\u001b[39m \u001b[35m30_000\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                      \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 73 |\u001b[39m   \u001b[36mawait\u001b[39m ctx\u001b[33m.\u001b[39mclose()\u001b[33m;\u001b[39m\n \u001b[90m 74 |\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m 75 |\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "E:\\Agriconnect\\frontend\\e2e\\otp.spec.ts",
+                        "column": 22,
+                        "line": 72
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mpage\u001b[39m\u001b[2m).\u001b[22mtoHaveURL\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nExpected pattern: \u001b[32m/dashboard/\u001b[39m\nReceived string:  \u001b[31m\"http://localhost:3000/register\"\u001b[39m\nTimeout: 30000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveURL\" with timeout 30000ms\u001b[22m\n\u001b[2m    63 × locator resolved to <html lang=\"en\" dir=\"ltr\" data-script=\"Latin\" class=\"ljby7W_variable _6F4JWG_variable Yf96PG_variable _3G8AAW_variable ro1sjW_variable gNHmVq_variable IEevEG_variable sR7gLG_variable u_x-dW_variable q4USFW_variable dgOe5W_variable _18ZvXq_variable L2uubG_variable Q6ti1G_variable\">…</html>\u001b[22m\n\u001b[2m       - unexpected value \"http://localhost:3000/register\"\u001b[22m\n\n\n  70 |   const fresh = (await page.getByTestId(\"demo-otp\").textContent())!.trim();\n  71 |   await page.locator(\"#o\").fill(fresh);\n> 72 |   await expect(page).toHaveURL(/dashboard/, { timeout: 30_000 });\n     |                      ^\n  73 |   await ctx.close();\n  74 | });\n  75 |\n    at E:\\Agriconnect\\frontend\\e2e\\otp.spec.ts:72:22"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T22:38:56.518Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "E:\\Agriconnect\\frontend\\test-results\\otp-five-wrong-tries-lock--23051-s-resend-countdown-is-shown\\test-failed-6.png"
+                    },
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "E:\\Agriconnect\\frontend\\test-results\\otp-five-wrong-tries-lock--23051-s-resend-countdown-is-shown\\test-failed-7.png"
+                    },
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "E:\\Agriconnect\\frontend\\test-results\\otp-five-wrong-tries-lock--23051-s-resend-countdown-is-shown\\test-failed-10.png"
+                    },
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "E:\\Agriconnect\\frontend\\test-results\\otp-five-wrong-tries-lock--23051-s-resend-countdown-is-shown\\test-failed-11.png"
+                    },
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "E:\\Agriconnect\\frontend\\test-results\\otp-five-wrong-tries-lock--23051-s-resend-countdown-is-shown\\test-failed-1.png"
+                    },
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "E:\\Agriconnect\\frontend\\test-results\\otp-five-wrong-tries-lock--23051-s-resend-countdown-is-shown\\test-failed-2.png"
+                    },
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "E:\\Agriconnect\\frontend\\test-results\\otp-five-wrong-tries-lock--23051-s-resend-countdown-is-shown\\test-failed-5.png"
+                    },
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "E:\\Agriconnect\\frontend\\test-results\\otp-five-wrong-tries-lock--23051-s-resend-countdown-is-shown\\test-failed-14.png"
+                    },
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "E:\\Agriconnect\\frontend\\test-results\\otp-five-wrong-tries-lock--23051-s-resend-countdown-is-shown\\test-failed-9.png"
+                    },
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "E:\\Agriconnect\\frontend\\test-results\\otp-five-wrong-tries-lock--23051-s-resend-countdown-is-shown\\test-failed-12.png"
+                    },
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "E:\\Agriconnect\\frontend\\test-results\\otp-five-wrong-tries-lock--23051-s-resend-countdown-is-shown\\test-failed-4.png"
+                    },
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "E:\\Agriconnect\\frontend\\test-results\\otp-five-wrong-tries-lock--23051-s-resend-countdown-is-shown\\test-failed-8.png"
+                    },
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "E:\\Agriconnect\\frontend\\test-results\\otp-five-wrong-tries-lock--23051-s-resend-countdown-is-shown\\test-failed-15.png"
+                    },
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "E:\\Agriconnect\\frontend\\test-results\\otp-five-wrong-tries-lock--23051-s-resend-countdown-is-shown\\test-failed-20.png"
+                    },
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "E:\\Agriconnect\\frontend\\test-results\\otp-five-wrong-tries-lock--23051-s-resend-countdown-is-shown\\test-failed-18.png"
+                    },
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "E:\\Agriconnect\\frontend\\test-results\\otp-five-wrong-tries-lock--23051-s-resend-countdown-is-shown\\test-failed-22.png"
+                    },
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "E:\\Agriconnect\\frontend\\test-results\\otp-five-wrong-tries-lock--23051-s-resend-countdown-is-shown\\test-failed-24.png"
+                    },
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "E:\\Agriconnect\\frontend\\test-results\\otp-five-wrong-tries-lock--23051-s-resend-countdown-is-shown\\test-failed-19.png"
+                    },
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "E:\\Agriconnect\\frontend\\test-results\\otp-five-wrong-tries-lock--23051-s-resend-countdown-is-shown\\test-failed-21.png"
+                    },
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "E:\\Agriconnect\\frontend\\test-results\\otp-five-wrong-tries-lock--23051-s-resend-countdown-is-shown\\test-failed-26.png"
+                    },
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "E:\\Agriconnect\\frontend\\test-results\\otp-five-wrong-tries-lock--23051-s-resend-countdown-is-shown\\test-failed-13.png"
+                    },
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "E:\\Agriconnect\\frontend\\test-results\\otp-five-wrong-tries-lock--23051-s-resend-countdown-is-shown\\test-failed-32.png"
+                    },
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "E:\\Agriconnect\\frontend\\test-results\\otp-five-wrong-tries-lock--23051-s-resend-countdown-is-shown\\test-failed-27.png"
+                    },
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "E:\\Agriconnect\\frontend\\test-results\\otp-five-wrong-tries-lock--23051-s-resend-countdown-is-shown\\test-failed-17.png"
+                    },
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "E:\\Agriconnect\\frontend\\test-results\\otp-five-wrong-tries-lock--23051-s-resend-countdown-is-shown\\test-failed-23.png"
+                    },
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "E:\\Agriconnect\\frontend\\test-results\\otp-five-wrong-tries-lock--23051-s-resend-countdown-is-shown\\test-failed-30.png"
+                    },
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "E:\\Agriconnect\\frontend\\test-results\\otp-five-wrong-tries-lock--23051-s-resend-countdown-is-shown\\test-failed-33.png"
+                    },
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "E:\\Agriconnect\\frontend\\test-results\\otp-five-wrong-tries-lock--23051-s-resend-countdown-is-shown\\test-failed-28.png"
+                    },
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "E:\\Agriconnect\\frontend\\test-results\\otp-five-wrong-tries-lock--23051-s-resend-countdown-is-shown\\test-failed-29.png"
+                    },
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "E:\\Agriconnect\\frontend\\test-results\\otp-five-wrong-tries-lock--23051-s-resend-countdown-is-shown\\test-failed-35.png"
+                    },
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "E:\\Agriconnect\\frontend\\test-results\\otp-five-wrong-tries-lock--23051-s-resend-countdown-is-shown\\test-failed-3.png"
+                    },
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "E:\\Agriconnect\\frontend\\test-results\\otp-five-wrong-tries-lock--23051-s-resend-countdown-is-shown\\test-failed-25.png"
+                    },
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "E:\\Agriconnect\\frontend\\test-results\\otp-five-wrong-tries-lock--23051-s-resend-countdown-is-shown\\test-failed-16.png"
+                    },
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "E:\\Agriconnect\\frontend\\test-results\\otp-five-wrong-tries-lock--23051-s-resend-countdown-is-shown\\test-failed-34.png"
+                    },
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "E:\\Agriconnect\\frontend\\test-results\\otp-five-wrong-tries-lock--23051-s-resend-countdown-is-shown\\test-failed-31.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "E:\\Agriconnect\\frontend\\test-results\\otp-five-wrong-tries-lock--23051-s-resend-countdown-is-shown\\error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "E:\\Agriconnect\\frontend\\test-results\\otp-five-wrong-tries-lock--23051-s-resend-countdown-is-shown\\trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "E:\\Agriconnect\\frontend\\e2e\\otp.spec.ts",
+                    "column": 22,
+                    "line": 72
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "9b374fa8c0a9142bab62-f6a1d9c5040050f5503a",
+          "file": "otp.spec.ts",
+          "line": 58,
+          "column": 1
+        },
+        {
+          "title": "invalid numbers are explained; change number works",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2424,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T22:39:56.892Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9b374fa8c0a9142bab62-3bda66721b6f287de6ee",
+          "file": "otp.spec.ts",
+          "line": 76,
+          "column": 1
+        },
+        {
+          "title": "360px phone: the whole OTP flow fits and is reachable by keyboard",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1914,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T22:39:59.760Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9b374fa8c0a9142bab62-5dcddeadf58930e8301f",
+          "file": "otp.spec.ts",
+          "line": 88,
+          "column": 1
         }
       ]
     },
@@ -1788,15 +2392,15 @@
               "projectName": "",
               "results": [
                 {
-                  "workerIndex": 0,
+                  "workerIndex": 1,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 9221,
+                  "duration": 2805,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-30T13:35:09.287Z",
+                  "startTime": "2026-11-30T22:40:01.705Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -1806,7 +2410,7 @@
           ],
           "id": "228c869e2a0e583b8177-c87a3269450b66db857b",
           "file": "scenarios.spec.ts",
-          "line": 19,
+          "line": 22,
           "column": 1
         },
         {
@@ -1822,15 +2426,15 @@
               "projectName": "",
               "results": [
                 {
-                  "workerIndex": 0,
+                  "workerIndex": 1,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 6106,
+                  "duration": 2092,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-30T13:35:18.804Z",
+                  "startTime": "2026-11-30T22:40:04.533Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -1840,7 +2444,7 @@
           ],
           "id": "228c869e2a0e583b8177-a8301ee532f960214d54",
           "file": "scenarios.spec.ts",
-          "line": 55,
+          "line": 58,
           "column": 1
         },
         {
@@ -1856,15 +2460,15 @@
               "projectName": "",
               "results": [
                 {
-                  "workerIndex": 0,
+                  "workerIndex": 1,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 9336,
+                  "duration": 6558,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-30T13:35:25.363Z",
+                  "startTime": "2026-11-30T22:40:06.656Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -1874,7 +2478,7 @@
           ],
           "id": "228c869e2a0e583b8177-630dbdbd9f71d4a80914",
           "file": "scenarios.spec.ts",
-          "line": 83,
+          "line": 86,
           "column": 1
         },
         {
@@ -1890,15 +2494,15 @@
               "projectName": "",
               "results": [
                 {
-                  "workerIndex": 0,
+                  "workerIndex": 1,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 11739,
+                  "duration": 7390,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-30T13:35:35.269Z",
+                  "startTime": "2026-11-30T22:40:13.253Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -1908,7 +2512,7 @@
           ],
           "id": "228c869e2a0e583b8177-a1cbbe1b020ce4550328",
           "file": "scenarios.spec.ts",
-          "line": 131,
+          "line": 134,
           "column": 1
         },
         {
@@ -1924,15 +2528,15 @@
               "projectName": "",
               "results": [
                 {
-                  "workerIndex": 0,
+                  "workerIndex": 1,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 12026,
+                  "duration": 5516,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-30T13:35:47.472Z",
+                  "startTime": "2026-11-30T22:40:20.694Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -1942,7 +2546,7 @@
           ],
           "id": "228c869e2a0e583b8177-81b6a9bae392e414d909",
           "file": "scenarios.spec.ts",
-          "line": 167,
+          "line": 170,
           "column": 1
         }
       ]
@@ -1966,15 +2570,15 @@
               "projectName": "",
               "results": [
                 {
-                  "workerIndex": 0,
+                  "workerIndex": 1,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 13963,
+                  "duration": 8652,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-30T13:36:00.185Z",
+                  "startTime": "2026-11-30T22:40:26.307Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -2000,15 +2604,15 @@
               "projectName": "",
               "results": [
                 {
-                  "workerIndex": 0,
+                  "workerIndex": 1,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 6927,
+                  "duration": 3290,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-30T13:36:14.938Z",
+                  "startTime": "2026-11-30T22:40:35.028Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -2026,11 +2630,11 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-11-30T13:26:56.467Z",
-    "duration": 573926.462,
-    "expected": 55,
+    "startTime": "2026-11-30T22:28:35.989Z",
+    "duration": 723382.699,
+    "expected": 65,
     "skipped": 0,
-    "unexpected": 0,
+    "unexpected": 1,
     "flaky": 0
   }
 }

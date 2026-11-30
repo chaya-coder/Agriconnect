@@ -142,6 +142,7 @@ test("profile switcher: one-click sign-in for every role, credentials shown, hea
   await page.waitForURL(/\/buyer/);
   await expect(page.getByRole("heading", { name: "Bengaluru Fresh Mart" })).toBeVisible();
   for (const [name, url] of [["Platform Admin", /\/admin/], ["AgroTech Rep", /\/company/], ["Ravi Gowda", /\/dashboard/], ["Davangere Wholesale Traders", /\/buyer/]] as const) {
+    await page.evaluate(() => localStorage.setItem("ac_lang", "en")); await page.reload();   // signing in applies the farmer's saved language; keep selectors stable
     await page.getByRole("button", { name: "Switch profile" }).click();
     await page.getByRole("dialog", { name: "Switch profile" }).getByRole("button", { name: new RegExp("^" + name) }).click();
     await page.waitForURL(url);

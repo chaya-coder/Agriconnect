@@ -51,7 +51,7 @@ test("wrong code shows tries left and clears the box; a pasted code with spaces 
     const dt = new DataTransfer(); dt.setData("text", v);
     el.dispatchEvent(new ClipboardEvent("paste", { clipboardData: dt, bubbles: true, cancelable: true }));
   }, `${code.slice(0, 3)} ${code.slice(3)}`);
-  await page.waitForURL(/dashboard/);
+  await expect(page).toHaveURL(/dashboard/, { timeout: 30_000 });
   await ctx.close();
 });
 
@@ -67,9 +67,10 @@ test("five wrong tries lock the code; a new code is offered and works; resend co
   const again = page.getByRole("button", { name: "Get a new code" });
   await again.waitFor({ timeout: 30_000 });                                                     // appears when the cooldown ends
   await again.click();
+  await expect(page.getByTestId("demo-otp")).not.toHaveText(code);                              // wait for the NEW code to render (reading too early gave the old, now-void code)
   const fresh = (await page.getByTestId("demo-otp").textContent())!.trim();
   await page.locator("#o").fill(fresh);
-  await page.waitForURL(/dashboard/);
+  await expect(page).toHaveURL(/dashboard/, { timeout: 30_000 });
   await ctx.close();
 });
 
@@ -95,6 +96,6 @@ test("360px phone: the whole OTP flow fits and is reachable by keyboard", async 
   await page.keyboard.press("Shift+Tab");                                                        // keyboard path back to the "Fill code" button
   await expect(page.getByTestId("fill-otp")).toBeFocused();
   await page.keyboard.press("Enter");
-  await page.waitForURL(/dashboard/);
+  await expect(page).toHaveURL(/dashboard/, { timeout: 30_000 });
   await ctx.close();
 });

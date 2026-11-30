@@ -11,6 +11,7 @@ if (-not (Get-NetTCPConnection -LocalPort 5433 -State Listen -ErrorAction Silent
 foreach ($p in 8000, 3000, 8001, 8002) { Stop-Port $p }
 $env:ALLOW_DEV_RESET = "1"      # DEMO MODE: dev reset / profile switcher (header-protected) and on-screen simulated OTP
 $env:OTP_SHOW_CODE = "1"
+$env:DEMO_RELAX_LIMITS = "1"     # scripted E2E signs in hundreds of times from one address
 $py = "$root\.venv\Scripts\python.exe"
 Start-Svc "$root\backend" "$py -m uvicorn app.main:app --port 8000" "api"
 Start-Svc "$root\frontend" "npx next start -p 3000" "web"

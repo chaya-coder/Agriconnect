@@ -28,7 +28,7 @@ export function WaitWise({ listingId, refreshKey }: { listingId: number; refresh
     <Card className="!p-0 overflow-hidden" >
       <div className="bg-amber-600/95 p-5 text-forest-950 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2"><div className="flex items-center gap-2"><Hourglass className="size-5" aria-hidden /><h2 className="text-2xl">WaitWise</h2></div><Label kind="Estimate" /></div>
-        <p className="mt-1 text-forest-950/80">{t("Accept the best bid now, or hold the produce and sell later? Estimated from the price forecast, spoilage and rain.")}</p>
+        <p className="mt-1 text-forest-950">{t("Accept the best bid now, or hold the produce and sell later? Estimated from the price forecast, spoilage and rain.")}</p>
       </div>
       <div className="space-y-5 p-5 sm:p-6">
         <Notice tone={tone as any} title={head}><span className="inline-flex items-start gap-2"><Icon className="mt-0.5 size-4 shrink-0" aria-hidden /><span>{d.reason}</span></span></Notice>
@@ -41,7 +41,7 @@ export function WaitWise({ listingId, refreshKey }: { listingId: number; refresh
           <label htmlFor="urg" className="flex flex-wrap items-center justify-between gap-2 text-sm font-semibold">{t("How soon do you need the money?")}<span className="font-normal text-ink-3">{urgency < 0.34 ? t("I can wait") : urgency < 0.67 ? t("Some hurry") : t("I need cash soon")}</span></label>
           <input id="urg" type="range" min={0} max={1} step={0.1} value={urgency} onChange={(e) => setUrgency(Number(e.target.value))} className="mt-2 w-full accent-forest-700" />
         </div>
-        {!!d.options?.length && <div className="overflow-x-auto"><table className="w-full min-w-[22rem] text-sm"><caption className="mb-1 text-start font-semibold">{t("If you wait")}</caption>
+        {!!d.options?.length && <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={t("If you wait")}><table className="w-full min-w-[22rem] text-sm"><caption className="mb-1 text-start font-semibold">{t("If you wait")}</caption>
           <thead><tr className="text-ink-3"><th className="text-start font-semibold">{t("Days")}</th><th className="text-end font-semibold">{t("Expected net")}</th><th className="text-end font-semibold">{t("Change")}</th><th className="text-end font-semibold">{t("Spoilage")}</th><th className="text-end font-semibold">{t("Beats today")}</th></tr></thead>
           <tbody>{d.options.map((o: any) => <tr key={o.days} className={cx("border-t border-line", best && o.days === best.days && "font-semibold")}><td>{o.days}</td><td className="text-end tabular-nums">{inr(o.expected_net)}</td><td className="text-end tabular-nums">{o.gain_pct > 0 ? "+" : ""}{o.gain_pct}%</td><td className="text-end tabular-nums">{o.spoilage_pct}%</td><td className="text-end tabular-nums">{Math.round(o.chance_beats_now * 100)}%</td></tr>)}</tbody></table></div>}
         <ul className="space-y-1 text-xs text-ink-3">

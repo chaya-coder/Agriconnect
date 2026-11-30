@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 
 from . import config
 
-SANDBOX_DAILY_LIMIT = Decimal(200_000)
+SANDBOX_DAILY_LIMIT = Decimal(200_000) * (100 if os.environ.get("DEMO_RELAX_LIMITS") == "1" else 1)      # relaxed only for the scripted demo/E2E start
 from .core import require, wallet_post, wallet_balance, notify, new_receipt
 from .db import get_db
 from .models import User, WalletEntry, PaymentIntent

@@ -1,54 +1,54 @@
 {
- "at": "2026-11-30T11:35:03.010Z",
+ "at": "2026-11-30T22:43:23.674Z",
  "tool": "autocannon (20 connections, 8 s per endpoint)",
  "results": {
   "GET /health": {
-   "rps": 454,
-   "p50_ms": 43,
-   "p99_ms": 65,
+   "rps": 1422,
+   "p50_ms": 13,
+   "p99_ms": 25,
    "errors": 0,
    "non2xx": 0,
-   "total": 3635
+   "total": 11373
   },
   "GET /listings (search)": {
-   "rps": 100,
-   "p50_ms": 199,
-   "p99_ms": 277,
+   "rps": 189,
+   "p50_ms": 99,
+   "p99_ms": 232,
    "errors": 0,
    "non2xx": 0,
-   "total": 801
+   "total": 1511
   },
   "GET /market/prices": {
-   "rps": 33,
-   "p50_ms": 583,
-   "p99_ms": 914,
+   "rps": 77,
+   "p50_ms": 259,
+   "p99_ms": 369,
    "errors": 0,
    "non2xx": 0,
-   "total": 267
+   "total": 618
   },
   "GET /listings/{id}/book": {
-   "rps": 97,
-   "p50_ms": 194,
-   "p99_ms": 619,
+   "rps": 197,
+   "p50_ms": 91,
+   "p99_ms": 381,
    "errors": 0,
    "non2xx": 0,
-   "total": 778
+   "total": 1579
   },
   "POST /bids (storm: 400 bids, 20 concurrent)": {
-   "rps": 64,
-   "p50_ms": 338,
-   "p99_ms": 628,
+   "rps": 111,
+   "p50_ms": 179,
+   "p99_ms": 351,
    "errors": 0,
    "status_counts": {
-    "200": 118,
-    "409": 282
+    "200": 113,
+    "409": 287
    },
    "note": "200 = accepted, 409 = ladder rule (price too low at that moment)"
   }
  },
  "integrity": {
-  "total_bid_rows": 118,
-  "accepted_bids": 118,
+  "total_bid_rows": 113,
+  "accepted_bids": 113,
   "active_bids": 3,
   "one_active_per_buyer_term": true,
   "book_top_equals_highest_accepted": true,

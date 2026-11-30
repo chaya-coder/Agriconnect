@@ -21,7 +21,7 @@ export async function loginToken(email: string, password = PASSWORD): Promise<st
 }
 
 export async function apiAs(token: string, path: string, body?: unknown, method?: string) {
-  const ctx = await request.newContext({ extraHTTPHeaders: { Authorization: `Bearer ${token}` } });
+  const ctx = await request.newContext({ extraHTTPHeaders: { Authorization: `Bearer ${token}`, "X-AgriConnect-Dev": "1" } });
   const r = await ctx.fetch(`${API}${path}`, { method: method ?? (body !== undefined ? "POST" : "GET"), data: body });
   const out = { status: r.status(), json: await r.json().catch(() => null) };
   await ctx.dispose();

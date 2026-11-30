@@ -2,8 +2,11 @@ import crypto from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { API, apiAs, loginToken, resetDb, sessionFor } from "./helpers";
 
+// the payment secret is random per machine (no published default); read the git-ignored file the API wrote, or PAYMENT_SECRET if set
+import fs from "node:fs";
+const secret = process.env.PAYMENT_SECRET || JSON.parse(fs.readFileSync("../backend/.dev_secrets.json", "utf8")).payment;
 const sign = (id: number, status: string, amount: number) =>
-  crypto.createHmac("sha256", "dev-sandbox-webhook-secret").update(`${id}|${status}|${amount.toFixed(2)}`).digest("hex");
+  crypto.createHmac("sha256", secret).update(`${id}|${status}|${amount.toFixed(2)}`).digest("hex");
 
 async function farmerToken(phone = "9000000001") {
   const o = await apiAs("", "/auth/otp/request", { phone });
@@ -89,7 +92,7 @@ test("E4 profile edit, search filters, farmer-buyer chat", async ({ browser }) =
   await f.page.getByRole("button", { name: "Rice" }).click();
   await f.page.locator("#ac").fill("6");
   await f.page.getByRole("button", { name: "Save profile" }).click();
-  await f.page.waitForURL(/\/dashboard/);
+  await expect(f.page).toHaveURL(/\/dashboard/, { timeout: 30_000 });
   const me = (await apiAs(ft, "/me")).json;
   expect(me.district).toBe("Davangere"); expect(me.crops).toContain("Rice"); expect(me.profile_complete).toBe(true);
   // listings made after the profile carry its location

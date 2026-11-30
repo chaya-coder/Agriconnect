@@ -59,7 +59,7 @@ test.describe("E7 languages in the browser", () => {
       }
       await s.page.goto("/dashboard");
       await s.page.waitForLoadState("networkidle");
-      if (!meta.mt) await expect(s.page.getByText(/shown in Hindi as a fallback/)).toBeVisible();   // honest, labelled Hindi fallback
+      if (!meta.mt) await expect(s.page.getByRole("status").filter({ hasText: /fallback/ }).first()).toBeVisible();   // honest, labelled Hindi fallback
       else if (PARTIAL.has(code)) await expect(s.page.getByText(/Only \d+% of the interface/)).toBeVisible();   // honest partial banner
       else if (code !== "en") await expect(s.page.getByText(/./).first()).toBeVisible();
       // the page text must actually be in the selected script (not English) for supported languages

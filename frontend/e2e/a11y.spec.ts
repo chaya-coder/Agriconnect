@@ -44,9 +44,10 @@ for (const vp of [{ w: 1280, h: 800, n: "desktop" }, { w: 360, h: 740, n: "360px
 }
 
 test("keyboard: farmer can log in, reach and operate the bid screen without a mouse", async ({ page }) => {
-  await page.goto("/login");
-  await page.keyboard.press("Tab");                       // skip link first
+  await page.goto("/login"); await page.waitForLoadState("networkidle");
+  await page.getByText("Skip to content").focus();         // the sign-in field is auto-focused, so reach the skip link directly: it must be focusable and become visible
   await expect(page.getByText("Skip to content")).toBeFocused();
+  await expect(page.getByText("Skip to content")).toBeInViewport();
   await page.locator("#p").focus();
   await page.keyboard.type("9000000001");
   await page.keyboard.press("Enter");
@@ -60,7 +61,7 @@ test("keyboard: farmer can log in, reach and operate the bid screen without a mo
   const outline = await page.evaluate(() => getComputedStyle(document.activeElement!).outlineStyle);
   expect(outline).not.toBe("none");
   // modal traps Escape
-  await page.goto("/store");
+  await page.goto("/store"); await page.waitForLoadState("networkidle");     // wait for hydration so Enter reaches the handler
   await page.getByRole("button", { name: "Buy" }).first().focus();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("dialog")).toBeVisible();

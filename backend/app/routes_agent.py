@@ -39,7 +39,7 @@ def chat(body: ChatIn, db: Session = Depends(get_db), user: User | None = Depend
 
 
 @router.post("/confirm")
-async def confirm(body: ConfirmIn, db: Session = Depends(get_db), user: User = Depends(require("farmer"))):
+def confirm(body: ConfirmIn, db: Session = Depends(get_db), user: User = Depends(require("farmer"))):
     """The ONLY way the agent causes a write: the user explicitly confirmed on screen."""
     action = agent.verify_action(user.id, body.action_token)
     if not action:
@@ -55,5 +55,5 @@ async def confirm(body: ConfirmIn, db: Session = Depends(get_db), user: User = D
     bidding.publish_listing(db, li, 60)
     audit(db, user.id, "agent_create_listing", f"listing:{li.id}", "confirmed on screen")
     db.commit()
-    await flush_events(db)
+    flush_events(db)
     return {"listing_id": li.id}

@@ -7,8 +7,8 @@ type Dict = Record<string, string>;
 const loaders: Record<string, () => Promise<{ default: Dict }>> = {};
 const load = (code: string) => (loaders[code] ??= () => import(`../locales/${code}.json`));
 
-type Ctx = { lang: string; setLang: (c: string) => void; t: (s: string, vars?: Record<string, string | number>) => string; rtl: boolean; reviewed: boolean };
-const I18n = createContext<Ctx>({ lang: "en", setLang: () => {}, t: (s) => s, rtl: false, reviewed: true });
+type Ctx = { lang: string; setLang: (c: string) => void; t: (s: string, vars?: Record<string, string | number>) => string; rtl: boolean; reviewed: boolean; translated: boolean };
+const I18n = createContext<Ctx>({ lang: "en", setLang: () => {}, t: (s) => s, rtl: false, reviewed: true, translated: true });
 
 export function I18nProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState("en");
@@ -33,7 +33,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     if (vars) for (const [k, v] of Object.entries(vars)) out = out.replaceAll(`{${k}}`, String(v));
     return out;
   }, [dict]);
-  const value = useMemo(() => ({ lang, setLang, t, rtl: !!langByCode(lang).rtl, reviewed: lang === "en" }), [lang, setLang, t]);
+  const value = useMemo(() => ({ lang, setLang, t, rtl: !!langByCode(lang).rtl, reviewed: lang === "en", translated: lang === "en" || Object.keys(dict).length > 0 }), [lang, setLang, t, dict]);
   return <I18n.Provider value={value}>{children}</I18n.Provider>;
 }
 

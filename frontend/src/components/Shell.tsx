@@ -99,7 +99,7 @@ function Bell_({ onNew }: { onNew: (t: string) => void }) {
 
 export function Shell({ children, bare }: { children: ReactNode; bare?: boolean }) {
   const { user, signOut } = useAuth();
-  const { t } = useI18n();
+  const { t, lang, translated, reviewed } = useI18n();
   const path = usePathname();
   const router = useRouter();
   const { toast, node } = useToast();
@@ -129,6 +129,11 @@ export function Shell({ children, bare }: { children: ReactNode; bare?: boolean 
           </div>
         </div>
       </header>
+      {lang !== "en" && (!translated || !reviewed) && (
+        <div role="status" className="border-b border-amber-500/30 bg-amber-50 px-4 py-2 text-center text-sm text-amber-700">
+          {!translated ? t("The interface is not yet translated into {l}; showing English. No free machine-translation model covers this language.", { l: langByCode(lang).name })
+            : t("Machine-translated and not yet reviewed by a native speaker.")}
+        </div>)}
       <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 pb-32 pt-8 md:pb-16">{children}</main>
 
       {/* KrishiSathi: mic is always visible */}

@@ -124,7 +124,7 @@ def bids(listing_id: int | None = None, u: User = adm, db: Session = Depends(get
 
 
 @router.post("/bids/{bid_id}/void")
-async def void_bid(bid_id: int, body: Why, u: User = adm, db: Session = Depends(get_db)):
+def void_bid(bid_id: int, body: Why, u: User = adm, db: Session = Depends(get_db)):
     b = db.get(Bid, bid_id)
     if not b:
         raise HTTPException(404, "Bid not found")
@@ -139,7 +139,7 @@ async def void_bid(bid_id: int, body: Why, u: User = adm, db: Session = Depends(
     notify(db, b.buyer_id, "bid_voided", f"Your bid on {li.crop} was voided by admin: {body.reason}", f"/listings/{li.id}")
     queue_event(db, f"listing:{li.id}", {"type": "voided", "seq": li.event_seq, "listing_id": li.id, "bid_id": b.id})
     db.commit()
-    await flush_events(db)
+    flush_events(db)
     return {"id": bid_id, "status": "VOIDED"}
 
 

@@ -15,18 +15,24 @@ from .routes_market import router as market_router
 from .routes_upload import router as upload_router, UPLOAD_DIR
 from fastapi.staticfiles import StaticFiles
 from .routes_agent import router as agent_router
+from .core import hub, flush_events
 from . import transactions
+
+
+def _sweep():
+    db = SessionLocal()
+    try:
+        transactions.run_expiry(db)
+        db.commit()
+        flush_events(db)
+    finally:
+        db.close()
 
 
 async def expiry_loop():
     while True:
         try:
-            db = SessionLocal()
-            try:
-                transactions.run_expiry(db)
-                db.commit()
-            finally:
-                db.close()
+            await asyncio.to_thread(_sweep)   # never block the event loop with DB work
         except Exception as e:  # keep sweeping after errors
             print("expiry error", e)
         await asyncio.sleep(15)
@@ -35,6 +41,7 @@ async def expiry_loop():
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     Base.metadata.create_all(engine)
+    hub.loop = asyncio.get_running_loop()
     task = asyncio.create_task(expiry_loop())
     yield
     task.cancel()

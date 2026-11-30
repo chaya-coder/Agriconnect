@@ -80,6 +80,7 @@ def setting(db: Session, key: str) -> int:
 class Hub:
     def __init__(self):
         self.rooms: dict[str, set[WebSocket]] = {}
+        self.loop: asyncio.AbstractEventLoop | None = None  # the server event loop; set at startup
 
     async def join(self, room: str, ws: WebSocket):
         self.rooms.setdefault(room, set()).add(ws)
@@ -102,10 +103,23 @@ def queue_event(db: Session, room: str, payload: dict):
     db.info.setdefault("events", []).append((room, payload))
 
 
-async def flush_events(db: Session):
+def flush_events(db: Session):
+    """Called from sync (thread-pool) handlers AFTER commit: hands the events to the server event loop thread-safely.
+    DB handlers are plain `def` so a request waiting on a row lock never blocks the event loop."""
     items = db.info.pop("events", [])
+    if hub.loop is None:
+        return
     for room, payload in items:
-        await hub.publish(room, payload)
+        asyncio.run_coroutine_threadsafe(hub.publish(room, payload), hub.loop)
+
+
+from sqlalchemy import event as _sa_event  # noqa: E402
+
+
+@_sa_event.listens_for(Session, "after_commit")
+def _publish_after_commit(session: Session):
+    """Every committed transaction publishes its queued realtime events, so no endpoint can forget to."""
+    flush_events(session)
 
 
 # ---------- notifications / audit ----------

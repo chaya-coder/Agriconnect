@@ -136,7 +136,7 @@ def listing_dict(li: Listing, db: Session, viewer: User | None = None) -> dict:
 
 
 @router.post("/listings")
-async def create_listing(body: ListingIn, u: User = Depends(require("farmer")), db: Session = Depends(get_db)):
+def create_listing(body: ListingIn, u: User = Depends(require("farmer")), db: Session = Depends(get_db)):
     if body.min_price > body.expected_price:
         raise HTTPException(422, "Minimum acceptable price cannot exceed the expected price")
     f = db.get(User, u.id)
@@ -150,12 +150,12 @@ async def create_listing(body: ListingIn, u: User = Depends(require("farmer")), 
     if body.publish:
         bidding.publish_listing(db, li, body.duration_minutes)
     db.commit()
-    await flush_events(db)
+    flush_events(db)
     return listing_dict(li, db, u)
 
 
 @router.post("/listings/{lid}/publish")
-async def publish(lid: int, duration_minutes: int = 60, u: User = Depends(require("farmer")), db: Session = Depends(get_db)):
+def publish(lid: int, duration_minutes: int = 60, u: User = Depends(require("farmer")), db: Session = Depends(get_db)):
     li = bidding.lock_listing(db, lid)
     if li.farmer_id != u.id:
         raise HTTPException(403, "Not your listing")
@@ -276,10 +276,10 @@ def _clean(o):
 
 # ---------------- bids ----------------
 @router.post("/listings/{lid}/bids")
-async def place_bid(lid: int, body: BidIn, u: User = Depends(require_verified_buyer), db: Session = Depends(get_db)):
+def place_bid(lid: int, body: BidIn, u: User = Depends(require_verified_buyer), db: Session = Depends(get_db)):
     b = bidding.place_bid(db, lid, u, body.term, body.price, body.quantity_kg, body.note)
     db.commit()
-    await flush_events(db)
+    flush_events(db)
     return bidding.bid_dict(b)
 
 
@@ -297,18 +297,18 @@ def list_bids(lid: int, db: Session = Depends(get_db), u: User = Depends(current
 
 
 @router.post("/bids/{bid_id}/reject")
-async def reject(bid_id: int, body: ReasonIn, u: User = Depends(require("farmer")), db: Session = Depends(get_db)):
+def reject(bid_id: int, body: ReasonIn, u: User = Depends(require("farmer")), db: Session = Depends(get_db)):
     b = bidding.reject_bid(db, bid_id, u, body.reason)
     db.commit()
-    await flush_events(db)
+    flush_events(db)
     return bidding.bid_dict(b)
 
 
 @router.post("/bids/{bid_id}/accept")
-async def accept(bid_id: int, u: User = Depends(require("farmer")), db: Session = Depends(get_db)):
+def accept(bid_id: int, u: User = Depends(require("farmer")), db: Session = Depends(get_db)):
     t = bidding.accept_bid(db, bid_id, u)
     db.commit()
-    await flush_events(db)
+    flush_events(db)
     return {"transaction_id": t.id, "amount": t.amount, "status": t.status}
 
 
@@ -423,7 +423,7 @@ def chat_threads(lid: int, u: User = Depends(require("farmer")), db: Session = D
 
 
 @router.post("/listings/{lid}/chat")
-async def send_chat(lid: int, body: ChatIn, u: User = Depends(current_user), db: Session = Depends(get_db)):
+def send_chat(lid: int, body: ChatIn, u: User = Depends(current_user), db: Session = Depends(get_db)):
     li = db.get(Listing, lid)
     if not li or li.hidden:
         raise HTTPException(404, "Listing not found")
@@ -443,7 +443,7 @@ async def send_chat(lid: int, body: ChatIn, u: User = Depends(current_user), db:
     other = li.farmer_id if u.role == "buyer" else bid
     notify(db, other, "chat", f"New message about {li.crop} from {u.name}", f"/listings/{lid}")
     db.commit()
-    await flush_events(db)
+    flush_events(db)
     return {"id": m.id, "text": m.text, "sender_id": u.id}
 
 

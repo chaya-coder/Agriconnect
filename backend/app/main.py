@@ -17,6 +17,7 @@ from fastapi.staticfiles import StaticFiles
 from .routes_agent import router as agent_router
 from .core import hub, flush_events
 from .routes_analytics import router as analytics_router
+from .routes_tts import router as tts_router
 from . import transactions
 
 
@@ -57,6 +58,7 @@ app.include_router(store_router, prefix="/api")
 app.include_router(admin_router, prefix="/api")
 app.include_router(market_router, prefix="/api")
 app.include_router(upload_router, prefix="/api")
+app.include_router(tts_router, prefix="/api")
 app.include_router(analytics_router, prefix="/api")
 app.include_router(agent_router, prefix="/api")
 app.mount("/uploads", StaticFiles(directory=UPLOAD_DIR), name="uploads")

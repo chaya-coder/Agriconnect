@@ -30,5 +30,30 @@
   "translated": 619,
   "total": 619,
   "rejected": []
+ },
+ "hi": {
+  "translated": 619,
+  "total": 619,
+  "rejected": []
+ },
+ "ks": {
+  "translated": 619,
+  "total": 619,
+  "rejected": []
+ },
+ "mai": {
+  "translated": 618,
+  "total": 619,
+  "rejected": [
+   "I found no current offers for {crop}. You can browse the store for equipment, seeds and fertilizers."
+  ]
+ },
+ "ml": {
+  "translated": 617,
+  "total": 619,
+  "rejected": [
+   "Cancel and refund #{n}?",
+   "Top {term} bid: {p}. You must bid at least {m}."
+  ]
  }
 }

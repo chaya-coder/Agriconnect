@@ -38,7 +38,7 @@ function Agent() {
       let reply = t(r.template, r.vars ?? {});
       if (r.template_id === "best_bid") { const rv = r.reversal_vars ? t(r.reversal_template, r.reversal_vars) : ""; reply = t(r.template, { ...r.vars, reversal: rv }); }
       setCtx({ draft: r.draft ?? undefined, crop: r.crop ?? ctx.crop });
-      const spoke = viaVoice ? speak(reply, lang) : false;
+      const spoke = viaVoice ? (await speak(reply, lang)) !== "none" : false;
       if (viaVoice && !spoke) setVoiceNote(t("Spoken replies are not available for {l} on this device. The answer is shown as text.", { l: L.name }));
       add({ who: "bot", text: reply, label: r.understood_as ? t("AI explanation") : t(r.label), action: r.action, token: r.action_token, link: r.link, spoke });
     } catch (e: any) { add({ who: "bot", text: t("I could not reach the server. Please try again."), label: e.message }); } finally { setBusy(false); }
@@ -69,6 +69,7 @@ function Agent() {
               <div className={cx("max-w-[88%] rounded-2xl px-4 py-3", m.who === "me" ? "rounded-ee-md bg-forest-700 text-white" : "rounded-es-md border border-line bg-paper")}>
                 <p className="whitespace-pre-wrap leading-relaxed">{m.text}</p>
                 {m.who === "bot" && m.label && <p className="mt-1.5 flex items-center gap-1.5 text-[11px] text-ink-3">{m.spoke && <Volume2 className="size-3.5" aria-label={t("Spoken")} />}{m.label}</p>}
+                {m.who === "bot" && m.id > 1 && <button onClick={async () => { const how = await speak(m.text, lang); setVoiceNote(how === "none" ? t("Spoken replies are not available for {l} on this device. The answer is shown as text.", { l: L.name }) : ""); }} className="mt-1 inline-flex min-h-9 items-center gap-1.5 rounded-full border border-line bg-white px-3 text-xs font-semibold text-forest-800 hover:bg-forest-50"><Volume2 className="size-3.5" aria-hidden />{t("Listen")}</button>}
                 {m.who === "bot" && m.link && <Link href={m.link} className="mt-2 inline-block text-sm font-semibold text-forest-700 underline">{t("Open")}</Link>}
                 {m.action && !m.done && (
                   <div className="mt-3 rounded-xl border-2 border-amber-500/50 bg-amber-50 p-3">

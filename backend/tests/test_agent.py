@@ -195,3 +195,12 @@ def test_agent_turns_are_logged(client, farmer):
 def test_overlong_input_rejected(client, farmer):
     r = client.post("/api/agent/chat", json={"text": "x" * 700}, headers=H(farmer[1]))
     assert r.status_code == 422
+
+
+def test_tts_proxy_is_honest_when_service_is_down(client, farmer, monkeypatch):
+    from app import routes_tts
+    monkeypatch.setattr(routes_tts, "TTS_URL", "http://127.0.0.1:9")   # nothing listens here
+    r = client.post("/api/tts", json={"lang": "kn", "text": "ನಮಸ್ಕಾರ"}, headers=H(farmer[1]))
+    assert r.status_code == 503 and "not running" in r.json()["detail"]
+    assert client.get("/api/tts/languages").json() == {"available": False, "languages": []}
+    assert client.post("/api/tts", json={"lang": "kn", "text": "x"}).status_code == 401   # login required

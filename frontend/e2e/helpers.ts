@@ -35,18 +35,15 @@ export async function sessionFor(browser: Browser, token: string, lang = "en"): 
   return { ctx, page: await ctx.newPage() };
 }
 
-export async function farmerViaOtp(browser: Browser, phone: string, name: string) {
+export async function farmerViaOtp(browser: Browser, phone: string, _name = "") {
   const ctx = await browser.newContext();
   const page = await ctx.newPage();
   await page.goto("/register");
-  await page.locator('button[lang="kn"]').click();
-  await page.getByTestId("lang-continue").click();
-  await page.locator("#n").fill(name);
+  await page.locator("#lang").selectOption("kn");                 // language is chosen on the same screen
   await page.locator("#p").fill(phone);
-  await page.locator("#p").press("Enter");
+  await page.locator("#p").press("Enter");                         // Get OTP
   const code = (await page.getByTestId("demo-otp").textContent())!.trim();
-  await page.locator("#o").fill(code);
-  await page.locator("#o").press("Enter");
+  await page.locator("#o").fill(code);                             // auto-verifies at 6 digits
   await page.waitForURL(/\/dashboard/);
   return { ctx, page };
 }

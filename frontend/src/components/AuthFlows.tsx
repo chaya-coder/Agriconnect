@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Smartphone, ShieldAlert, Check, Tractor, Store, Building2 } from "lucide-react";
@@ -19,72 +19,89 @@ export function Panel({ children, title, sub }: { children: React.ReactNode; tit
   );
 }
 
-/* Farmer: language -> mobile -> OTP. Free; no charges. */
+/* Farmer: ONE screen for sign-in and sign-up. Mobile number -> Get OTP -> code (auto-verifies at 6 digits).
+   A new number creates a free account automatically (no fee). The OTP provider is SIMULATED: the code is shown on screen. */
+const cleanPhone = (raw: string) => { let d = raw.replace(/\D/g, ""); if (d.length > 10 && d.startsWith("91")) d = d.slice(2); else if (d.length > 10 && d.startsWith("0")) d = d.slice(1); return d.slice(0, 10); };
+
 export function FarmerRegister({ login }: { login?: boolean }) {
   const { t, lang, setLang } = useI18n();
   const { signIn } = useAuth();
   const router = useRouter();
-  const [step, setStep] = useState(login ? 1 : 0);
   const [phone, setPhone] = useState("");
+  const [sent, setSent] = useState<{ demo?: string; resend: number } | null>(null);
   const [code, setCode] = useState("");
-  const [name, setName] = useState("");
-  const [demo, setDemo] = useState("");
   const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState("");
+  const [err, setErr] = useState<{ text: string; kind?: string } | null>(null);
+  const [wait, setWait] = useState(0);
+  const verifying = useRef(false);
+  const codeRef = useRef<HTMLInputElement>(null);
+  const phoneOk = /^[6-9]\d{9}$/.test(phone);
 
-  const send = async () => {
-    setBusy(true); setErr("");
-    try { const r = await api<{ demo_code: string }>("/auth/otp/request", { body: { phone } }); setDemo(r.demo_code); setStep(2); }
-    catch (e: any) { setErr(e.message); } finally { setBusy(false); }
-  };
-  const verify = async () => {
-    setBusy(true); setErr("");
+  useEffect(() => { if (wait <= 0) return; const id = setTimeout(() => setWait(wait - 1), 1000); return () => clearTimeout(id); }, [wait]);
+
+  const request = async () => {
+    if (!phoneOk || busy) return;
+    setBusy(true); setErr(null);
     try {
-      const r = await api<{ token: string; new: boolean }>("/auth/otp/verify", { body: { phone, code, name: name || "Farmer", language: lang } });
-      const u = await signIn(r.token);
-      if (r.new && u) await api("/me", { method: "PATCH", body: { language: lang } });
-      router.push(r.new ? "/dashboard?welcome=1" : u ? homeFor(u) : "/");
-    } catch (e: any) { setErr(e.message); } finally { setBusy(false); }
+      const r = await api<{ demo_code?: string; resend_after: number }>("/auth/otp/request", { body: { phone } });
+      setSent({ demo: r.demo_code, resend: r.resend_after }); setWait(r.resend_after); setCode("");
+      setTimeout(() => codeRef.current?.focus(), 50);
+    } catch (e: any) {
+      if (e.code === "cooldown" && e.data?.retry_after) { setWait(e.data.retry_after); setSent((x) => x ?? { resend: 20 }); setErr({ text: e.message, kind: e.code }); }
+      else setErr({ text: e.message, kind: e.code });
+    } finally { setBusy(false); }
   };
+
+  const verify = async (value: string) => {
+    if (verifying.current || value.length !== 6) return;
+    verifying.current = true; setBusy(true); setErr(null);
+    try {
+      const r = await api<{ token: string; new: boolean }>("/auth/otp/verify", { body: { phone, code: value, language: lang } });
+      const u = await signIn(r.token);
+      if (r.new && u) await api("/me", { method: "PATCH", body: { language: lang } }).catch(() => {});
+      router.push(r.new ? "/dashboard?welcome=1" : u ? homeFor(u) : "/");
+    } catch (e: any) {
+      setErr({ text: e.message, kind: e.code }); setCode("");
+      if (e.code === "wrong") setTimeout(() => codeRef.current?.focus(), 50);
+    } finally { verifying.current = false; setBusy(false); }
+  };
+
+  const onCode = (raw: string) => { const d = raw.replace(/\D/g, "").slice(0, 6); setCode(d); setErr(null); if (d.length === 6) verify(d); };
+  const needsNewCode = err && ["expired", "already_used", "locked", "not_requested"].includes(err.kind ?? "");
 
   return (
-    <Panel title={login ? t("Welcome back") : t("Join AgriConnect — free")} sub={login ? undefined : t("No registration fee. No subscription. Ever.")}>
-      {step === 0 && (
-        <div>
-          <p className="font-semibold mb-3">{t("Step 1 of 3 · Choose your language")}</p>
-          <div className="grid grid-cols-2 gap-2 max-h-[22rem] overflow-auto pe-1" role="radiogroup" aria-label={t("Language")}>
-            {LANGS.map((l) => (
-              <button key={l.code} role="radio" aria-checked={lang === l.code} onClick={() => setLang(l.code)} lang={l.code}
-                className={cx("flex min-h-14 items-center justify-between rounded-xl border-2 px-4 text-start transition", lang === l.code ? "border-forest-600 bg-forest-50" : "border-line bg-white hover:bg-paper-2")}>
-                <span><span className="block text-lg font-semibold leading-tight">{l.native}</span><span className="text-xs text-ink-3">{l.name}</span></span>
-                {lang === l.code && <Check className="size-5 text-forest-700" aria-hidden />}
-              </button>))}
+    <Panel title={t("Sign in with your mobile number")} sub={t("New here? We create your free account automatically. No fee, no subscription.")}>
+      <form onSubmit={(e) => { e.preventDefault(); if (!sent) request(); else if (code.length === 6) verify(code); }} className="space-y-5" noValidate>
+        <Field label={t("Language")} id="lang">
+          <Select id="lang" value={lang} onChange={(e) => setLang(e.target.value)}>{LANGS.map((l) => <option key={l.code} value={l.code} lang={l.code}>{l.native} — {l.name}</option>)}</Select>
+        </Field>
+        <Field label={t("Mobile number")} id="p" hint={!sent ? t("10 digits, starting with 6, 7, 8 or 9") : undefined}
+          error={!sent && phone.length === 10 && !phoneOk ? t("A mobile number starts with 6, 7, 8 or 9") : undefined}>
+          <div className="flex gap-2"><span className="grid min-h-12 place-items-center rounded-xl border border-line bg-paper-2 px-3 font-semibold" aria-hidden>+91</span>
+            <Input id="p" inputMode="numeric" autoComplete="tel-national" autoFocus value={phone} disabled={!!sent && busy} onChange={(e) => { setPhone(cleanPhone(e.target.value)); if (sent) { setSent(null); setCode(""); setErr(null); } }} placeholder="9000000001" /></div>
+        </Field>
+        {!sent && <Button size="lg" className="w-full" loading={busy} disabled={!phoneOk} icon={<Smartphone className="size-5" />}>{t("Get OTP")}</Button>}
+        {err && !sent && <p role="alert" className="flex items-center gap-1 text-sm font-medium text-danger-700"><ShieldAlert className="size-4" aria-hidden />{err.text}</p>}
+
+        {sent && (<>
+          <div role="status" aria-live="polite" className="rounded-xl bg-amber-100 p-3.5 text-sm text-amber-700">
+            <p className="flex items-center gap-2 font-semibold"><ShieldAlert className="size-5 shrink-0" aria-hidden />{t("Simulated OTP — no SMS is sent")}</p>
+            {sent.demo ? <div className="mt-2 flex flex-wrap items-center justify-between gap-3"><span>{t("Your demo code is")} <b data-testid="demo-otp" className="font-display text-2xl tracking-[0.3em] tabular-nums">{sent.demo}</b></span>
+              <Button type="button" variant="amber" size="sm" data-testid="fill-otp" onClick={() => { onCode(sent.demo!); }}>{t("Fill code")}</Button></div> : <p className="mt-1">{t("In production the code arrives by SMS.")}</p>}
           </div>
-          <Button size="lg" className="mt-5 w-full" data-testid="lang-continue" onClick={() => setStep(1)}>{t("Continue")}</Button>
-        </div>)}
-      {step === 1 && (
-        <form onSubmit={(e) => { e.preventDefault(); send(); }} className="space-y-4">
-          {!login && <p className="font-semibold">{t("Step 2 of 3 · Your mobile number")}</p>}
-          {!login && <Field label={t("Your name")} id="n"><Input id="n" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" placeholder="Ravi Gowda" /></Field>}
-          <Field label={t("Mobile number")} id="p" hint={t("10 digits, starting with 6–9")} error={err}>
-            <div className="flex gap-2"><span className="grid min-h-12 place-items-center rounded-xl border border-line bg-paper-2 px-3 font-semibold">+91</span>
-              <Input id="p" inputMode="numeric" autoComplete="tel-national" maxLength={10} value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))} placeholder="9000000001" /></div>
+          <Field label={t("6-digit code")} id="o" error={err?.text}>
+            <Input id="o" ref={codeRef} inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} disabled={busy} onChange={(e) => onCode(e.target.value)} onPaste={(e) => { e.preventDefault(); onCode(e.clipboardData.getData("text")); }} className="text-center text-2xl tracking-[0.5em]" placeholder="• • • • • •" />
           </Field>
-          <Button size="lg" className="w-full" loading={busy} disabled={phone.length !== 10} icon={<Smartphone className="size-5" />}>{t("Send OTP")}</Button>
-        </form>)}
-      {step === 2 && (
-        <form onSubmit={(e) => { e.preventDefault(); verify(); }} className="space-y-4">
-          {!login && <p className="font-semibold">{t("Step 3 of 3 · Enter the OTP")}</p>}
-          <Notice tone="warn" title={t("Simulated OTP — no SMS is sent")}>
-            {t("This free build has no SMS provider. Your demo code is")} <b data-testid="demo-otp" className="font-display text-xl tracking-[0.3em] tabular-nums">{demo}</b>
-          </Notice>
-          <Field label={t("6-digit OTP")} id="o" error={err}><Input id="o" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} className="text-center text-2xl tracking-[0.4em]" /></Field>
-          <Button size="lg" className="w-full" loading={busy} disabled={code.length !== 6}>{login ? t("Log in") : t("Create my free account")}</Button>
-          <button type="button" onClick={() => { setStep(1); setCode(""); }} className="w-full text-sm font-semibold text-forest-700 underline">{t("Change number")}</button>
-        </form>)}
-      <p className="mt-5 text-center text-sm text-ink-3">
-        {login ? <>{t("New here?")} <Link className="font-semibold text-forest-700 underline" href="/register">{t("Register free")}</Link></> : <>{t("Already registered?")} <Link className="font-semibold text-forest-700 underline" href="/login">{t("Log in")}</Link></>}
-      </p>
+          <Button size="lg" className="w-full" loading={busy} disabled={code.length !== 6}>{t("Continue")}</Button>
+          <div className="flex items-center justify-between text-sm">
+            <button type="button" onClick={() => { setSent(null); setCode(""); setErr(null); }} className="font-semibold text-forest-700 underline">{t("Change number")}</button>
+            {wait > 0 ? <span className="text-ink-3" aria-live="off">{t("Get a new code in {s}s", { s: wait })}</span>
+              : <button type="button" onClick={request} disabled={busy} className={needsNewCode ? "min-h-10 rounded-lg bg-forest-700 px-3 font-semibold text-white" : "font-semibold text-forest-700 underline"}>{t("Get a new code")}</button>}
+          </div>
+          {err?.kind === "wrong_role" && <Link className="block text-center text-sm font-semibold text-forest-700 underline" href="/login?role=buyer">{t("Go to buyer login")}</Link>}
+        </>)}
+      </form>
+      <p className="mt-5 text-center text-sm text-ink-3">{t("Buyer or company?")} <Link className="font-semibold text-forest-700 underline" href={login ? "/login?role=buyer" : "/register?role=buyer"}>{t("Use email instead")}</Link></p>
     </Panel>
   );
 }

@@ -6,7 +6,7 @@ export function token(): string {
 }
 
 export class ApiError extends Error {
-  constructor(public status: number, message: string) { super(message); }
+  constructor(public status: number, message: string, public code?: string, public data?: any) { super(message); }
 }
 
 export async function api<T = any>(path: string, opts: { method?: string; body?: unknown; form?: FormData } = {}): Promise<T> {
@@ -25,8 +25,10 @@ export async function api<T = any>(path: string, opts: { method?: string; body?:
   try { data = text ? JSON.parse(text) : null; } catch { /* non-JSON */ }
   if (!res.ok) {
     let msg = data?.detail ?? res.statusText;
-    if (Array.isArray(msg)) msg = msg.map((m: any) => `${(m.loc ?? []).slice(1).join(".")}: ${m.msg}`).join("; ");
-    throw new ApiError(res.status, String(msg));
+    let code: string | undefined, extra: any;
+    if (Array.isArray(msg)) msg = msg.map((m: any) => `${(m.msg ?? "").replace(/^Value error, /, "")}`).join("; ");
+    else if (msg && typeof msg === "object") { code = msg.code; extra = msg; msg = msg.message ?? JSON.stringify(msg); }   // structured errors: {code, message, ...}
+    throw new ApiError(res.status, String(msg), code, extra);
   }
   return data as T;
 }

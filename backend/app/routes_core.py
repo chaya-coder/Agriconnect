@@ -1,5 +1,6 @@
 """Auth, profile, listings, search, bids, chat, notifications."""
 import hashlib
+import os
 import hmac
 import secrets
 from datetime import timedelta
@@ -32,43 +33,74 @@ def user_dict(u: User) -> dict:
 
 
 # ---------------- auth ----------------
+OTP_TTL = 300          # a code is valid for 5 minutes
+OTP_COOLDOWN = 20      # at least 20 s between two codes for the same number
+OTP_MAX_REQUESTS = 5   # codes per number per 10 minutes
+OTP_MAX_TRIES = 5      # wrong guesses per code
+
+
+def deliver_otp(phone: str, code: str) -> None:
+    """SMS-provider seam. The free build has NO SMS provider (it would cost money), so nothing is sent: the code is shown on
+    screen and labelled as simulated. A real deployment would call its SMS gateway here and set OTP_SHOW_CODE=0."""
+    return None
+
+
+def _otp_error(status: int, code: str, message: str, **extra):
+    raise HTTPException(status, {"code": code, "message": message, **extra})
+
+
 @router.post("/auth/otp/request")
 def otp_request(body: OtpRequest, db: Session = Depends(get_db)):
-    recent = db.scalar(select(func.count(Otp.id)).where(Otp.phone == body.phone, Otp.expires_at > now() - timedelta(minutes=5)))
-    if recent and recent >= 5:
-        raise HTTPException(429, "Too many OTP requests. Try again later.")
+    t = now()
+    recent = db.execute(select(Otp).where(Otp.phone == body.phone, Otp.expires_at > t - timedelta(seconds=OTP_TTL)).order_by(Otp.id.desc())).scalars().all()
+    if recent:
+        wait = OTP_COOLDOWN - (t - (recent[0].expires_at - timedelta(seconds=OTP_TTL))).total_seconds()
+        if wait > 0:
+            _otp_error(429, "cooldown", f"Please wait {int(wait) + 1} seconds before asking for another code.", retry_after=int(wait) + 1)
+    if len(recent) >= OTP_MAX_REQUESTS:
+        _otp_error(429, "too_many_requests", "Too many codes requested. Please try again in a few minutes.", retry_after=300)
+    for old in db.execute(select(Otp).where(Otp.phone == body.phone, Otp.used.is_(False)).with_for_update()).scalars():
+        old.used = True                      # only the newest code can ever work
     code = f"{secrets.randbelow(900000) + 100000}"
-    db.add(Otp(phone=body.phone, code_hash=hash_code(body.phone, code), expires_at=now() + timedelta(minutes=5)))
+    db.add(Otp(phone=body.phone, code_hash=hash_code(body.phone, code), expires_at=t + timedelta(seconds=OTP_TTL)))
     db.commit()
-    # SIMULATED provider: no SMS is sent (free build). The code is returned so the demo can show it, clearly labelled.
-    return {"sent": True, "simulated": True, "demo_code": code,
-            "notice": "SIMULATED OTP - no SMS sent. In production an SMS provider would deliver this code."}
+    deliver_otp(body.phone, code)
+    out = {"sent": True, "simulated": True, "expires_in": OTP_TTL, "resend_after": OTP_COOLDOWN, "phone": body.phone,
+           "notice": "SIMULATED OTP - no SMS sent. In production an SMS provider would deliver this code."}
+    if os.getenv("OTP_SHOW_CODE", "1") != "0":
+        out["demo_code"] = code
+    return out
 
 
 @router.post("/auth/otp/verify")
 def otp_verify(body: OtpVerify, db: Session = Depends(get_db)):
-    otp = db.execute(select(Otp).where(Otp.phone == body.phone, Otp.used.is_(False), Otp.expires_at > now())
-                     .order_by(Otp.id.desc()).limit(1).with_for_update()).scalar_one_or_none()
+    """One endpoint for sign-in AND sign-up: a verified new number creates a free farmer account."""
+    otp = db.execute(select(Otp).where(Otp.phone == body.phone).order_by(Otp.id.desc()).limit(1).with_for_update()).scalar_one_or_none()
     if not otp:
-        raise HTTPException(400, "OTP expired or not requested")
-    if otp.attempts >= 5:
-        raise HTTPException(429, "Too many wrong attempts")
+        _otp_error(400, "not_requested", "Tap “Get OTP” first to receive a code.")
+    if otp.used:
+        _otp_error(400, "already_used", "This code was already used. Tap “Get a new code”.")
+    if otp.expires_at <= now():
+        _otp_error(400, "expired", "This code has expired. Tap “Get a new code”.")
+    if otp.attempts >= OTP_MAX_TRIES:
+        _otp_error(429, "locked", "Too many wrong tries. Tap “Get a new code”.")
     if not hmac.compare_digest(otp.code_hash, hash_code(body.phone, body.code)):
         otp.attempts += 1
+        left = OTP_MAX_TRIES - otp.attempts
         db.commit()
-        raise HTTPException(400, "Wrong OTP")
-    otp.used = True
+        _otp_error(400, "wrong", f"Wrong code. {left} {'try' if left == 1 else 'tries'} left." if left else "Wrong code. Tap “Get a new code”.", attempts_left=left)
     u = db.execute(select(User).where(User.phone == body.phone)).scalar_one_or_none()
+    if u and u.role != "farmer":
+        _otp_error(403, "wrong_role", f"This number belongs to a {u.role} account. Use the Buyer tab and log in with your email.")
+    if u and u.suspended:
+        _otp_error(403, "suspended", "This account is suspended. Please contact support.")
+    otp.used = True
     new = False
     if not u:
-        u = User(role="farmer", phone=body.phone, name=body.name or "Farmer", language=body.language, verified=True)
+        u = User(role="farmer", phone=body.phone, name=body.name.strip() or "Farmer", language=body.language, verified=True)
         db.add(u)
         db.flush()
         new = True
-    elif u.role != "farmer":
-        raise HTTPException(403, "This number belongs to a non-farmer account; use email login")
-    if u.suspended:
-        raise HTTPException(403, "Account suspended")
     db.commit()
     return {"token": make_token(u), "user": user_dict(u), "new": new, "registration_fee": 0}
 

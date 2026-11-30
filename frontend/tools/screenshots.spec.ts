@@ -26,7 +26,7 @@ test("capture screens", async ({ browser }) => {
   // public
   let p = await browser.newPage({ viewport: view }); await p.addInitScript(() => localStorage.setItem("ac_lang", "en"));
   await p.goto("/"); await shot(p, "01-landing");
-  await p.goto("/register"); await p.locator('button[lang="kn"]').click(); await shot(p, "02-register-language-kannada");
+  await p.goto("/register"); await p.locator("#lang").selectOption("kn"); await p.locator("#p").fill("9876500123"); await p.locator("#p").press("Enter"); await p.getByTestId("demo-otp").waitFor(); await shot(p, "02-sign-in-kannada-otp");
   await p.close();
 
   // farmer

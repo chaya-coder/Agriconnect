@@ -1,17 +1,55 @@
 from datetime import datetime
 from decimal import Decimal
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
+
+
+LANG_CODES = {"en", "as", "bn", "brx", "doi", "gu", "hi", "kn", "ks", "kok", "mai", "ml", "mni", "mr", "ne", "or", "pa", "sa", "sat", "sd", "ta", "te", "ur"}
+
+
+def normalize_phone(raw: str) -> str:
+    """Accepts '98765 43210', '+91 98765-43210', '09876543210', '919876543210' -> '9876543210'. Raises ValueError if not an Indian mobile."""
+    d = "".join(ch for ch in str(raw) if ch.isdigit())
+    if len(d) == 12 and d.startswith("91"):
+        d = d[2:]
+    elif len(d) == 11 and d.startswith("0"):
+        d = d[1:]
+    if len(d) != 10 or d[0] not in "6789":
+        raise ValueError("Enter a valid 10-digit Indian mobile number (it starts with 6, 7, 8 or 9)")
+    return d
 
 
 class OtpRequest(BaseModel):
-    phone: str = Field(pattern=r"^[6-9]\d{9}$")
+    phone: str
+
+    @field_validator("phone")
+    @classmethod
+    def _phone(cls, v):
+        return normalize_phone(v)
 
 
 class OtpVerify(BaseModel):
-    phone: str = Field(pattern=r"^[6-9]\d{9}$")
-    code: str = Field(min_length=6, max_length=6)
-    name: str = ""
+    phone: str
+    code: str
+    name: str = Field(default="", max_length=100)
     language: str = "en"
+
+    @field_validator("phone")
+    @classmethod
+    def _phone(cls, v):
+        return normalize_phone(v)
+
+    @field_validator("code")
+    @classmethod
+    def _code(cls, v):
+        d = "".join(ch for ch in str(v) if not ch.isspace() and ch != "-")
+        if len(d) != 6 or not d.isdigit():
+            raise ValueError("The code is 6 digits")
+        return d
+
+    @field_validator("language")
+    @classmethod
+    def _lang(cls, v):
+        return v if v in LANG_CODES else "en"
 
 
 class BuyerRegister(BaseModel):

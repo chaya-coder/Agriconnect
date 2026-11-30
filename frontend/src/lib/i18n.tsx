@@ -33,7 +33,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     if (vars) for (const [k, v] of Object.entries(vars)) out = out.replaceAll(`{${k}}`, String(v));
     return out;
   }, [dict]);
-  const value = useMemo(() => ({ lang, setLang, t, rtl: !!langByCode(lang).rtl, reviewed: ["en", "kn", "hi"].includes(lang) }), [lang, setLang, t]);
+  const value = useMemo(() => ({ lang, setLang, t, rtl: !!langByCode(lang).rtl, reviewed: lang === "en" }), [lang, setLang, t]);
   return <I18n.Provider value={value}>{children}</I18n.Provider>;
 }
 

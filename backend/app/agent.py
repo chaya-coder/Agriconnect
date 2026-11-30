@@ -30,8 +30,8 @@ OLLAMA_URL = os.getenv("OLLAMA_URL", "")  # optional, e.g. http://localhost:1143
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "qwen2.5:3b")
 
 CROP_LEX = {
-    "Tomato": "tomato|टमाटर|टोमॅटो|ಟೊಮೇಟೊ|ಟೊಮ್ಯಾಟೊ|ಟೊಮೆಟೊ|தக்காளி|టమాటా|టమోటా|টমেটো|ટામેટા|ਟਮਾਟਰ|തക്കാളി|ٹماٹر|ଟମାଟୋ",
-    "Onion": "onion|प्याज|कांदा|ಈರುಳ್ಳಿ|வெங்காயம்|ఉల్లి|পেঁয়াজ|ડુંગળી|ਪਿਆਜ਼|ഉള്ളി|پیاز|ପିଆଜ",
+    "Tomato": "tomato|टमाटर|टोमॅटो|टोमॅटोचा|ಟೊಮೇಟೊ|ಟೊಮ್ಯಾಟೊ|ಟೊಮೆಟೊ|தக்காளி|టమాటా|టమోటా|টমেটো|ટામેટા|ਟਮਾਟਰ|തക്കാളി|ٹماٹر|ଟମାଟୋ",
+    "Onion": "onion|प्याज|कांदा|कांद्या|कांदे|ಈರುಳ್ಳಿ|வெங்காயம்|ఉల్లి|পেঁয়াজ|ડુંગળી|ਪਿਆਜ਼|ഉള്ളി|پیاز|ପିଆଜ",
     "Rice": "rice|paddy|चावल|धान|तांदूळ|ಅಕ್ಕಿ|ಭತ್ತ|அரிசி|நெல்|బియ్యం|వరి|ভাত|ধান|ચોખા|ડાંગર|ਚੌਲ|ਝੋਨਾ|അരി|നെല്ല്|چاول|ଧାନ",
     "Wheat": "wheat|गेहूं|गहू|ಗೋಧಿ|கோதுமை|గోధుమ|গম|ઘઉં|ਕਣਕ|ഗോതമ്പ്|گندم|ଗହମ",
     "Cotton": "cotton|कपास|कापूस|ಹತ್ತಿ|பருத்தி|పత్తి|তুলা|કપાસ|ਕਪਾਹ|പരുത്തി|کپاس|କପା",
@@ -104,9 +104,14 @@ def _norm(s: str) -> str:
     return unicodedata.normalize("NFC", "".join(out)).lower()
 
 
+def _wb(pat: str) -> str:
+    """Anchor purely-ASCII alternatives at a word start so 'rice' does not match inside 'price'."""
+    return "|".join((r"\b" + a) if re.match(r"^[a-z]", a, re.I) else a for a in pat.split("|"))
+
+
 def _find(lex: dict, text: str):
     for k, pat in lex.items():
-        if re.search(pat, text, re.I):
+        if re.search(_wb(pat), text, re.I):
             return k
     return None
 
@@ -118,10 +123,10 @@ def detect_crop(text: str) -> str | None:
 def detect_intent(text: str) -> str:
     order = ["best_bid", "forecast", "market", "sell", "points", "offers", "price", "faq"]
     # selling a crop with quantities beats generic "price"
-    if re.search(INTENT_LEX["sell"], text, re.I) and re.search(r"\d", text):
+    if re.search(_wb(INTENT_LEX["sell"]), text, re.I) and re.search(r"\d", text):
         return "sell"
     for k in order:
-        if re.search(INTENT_LEX[k], text, re.I):
+        if re.search(_wb(INTENT_LEX[k]), text, re.I):
             return k
     if re.search(r"\b(hi|hello|namaste|नमस्ते|ನಮಸ್ಕಾರ|வணக்கம்|నమస్కారం)\b", text, re.I):
         return "greet"

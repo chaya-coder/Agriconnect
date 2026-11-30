@@ -5,6 +5,7 @@ import { Chart as ChartJS, LineElement, PointElement, LinearScale, CategoryScale
 import { Line } from "react-chartjs-2";
 import { api, inr } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { PriceNetCard } from "@/components/PriceNetCard";
 import { useI18n } from "@/lib/i18n";
 import { Badge, Card, Empty, ErrorState, Label, Notice, PageTitle, Select, Skeleton, cx, useAsync } from "@/components/ui";
 
@@ -58,6 +59,8 @@ export default function Market() {
               <tr className={cx(fc.data.used !== "model" && "font-semibold")}><td>{t("Naive baseline")}</td><td className="text-end tabular-nums">₹{fc.data.metrics.naive_mae}</td><td className="text-end tabular-nums">₹{fc.data.metrics.naive_rmse}</td></tr></tbody></table>
             <p className="mt-3 text-xs text-ink-3">{fc.data.model_name}. {fc.data.interval}. {fc.data.disclaimer}</p></>}</Card>
       </div>
+
+      {market && <PriceNetCard crop={crop} market={market} />}
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card><h2 className="mb-1 flex items-center gap-2 text-2xl text-forest-900"><MapPinned className="size-5 text-amber-600" aria-hidden />{t("Where to sell")}</h2>

@@ -50,3 +50,39 @@ test("listing: WaitWise advises the farmer, responds to the urgency slider, and 
   const bt = (await apiAs("", "/auth/login", { email: "buyer1@agriconnect.demo", password: "Demo@1234" })).json.token;
   expect((await apiAs(bt, `/listings/${target.id}/waitwise`)).status).toBe(403);
 });
+
+test("TrustShield: admin risk queue explains the flagged buyer and reviews are audited; farmer sees the flag on the bid", async ({ browser }) => {
+  const at = (await apiAs("", "/auth/login", { email: "admin@agriconnect.demo", password: "Demo@1234" })).json.token;
+  const { ctx, page } = await sessionFor(browser, at);
+  await page.goto("/admin");
+  await page.getByRole("tab", { name: "TrustShield" }).click();
+  await expect(page.getByRole("heading", { name: /TrustShield/ })).toBeVisible({ timeout: 60_000 });
+  const card = page.locator("li").filter({ hasText: "Swift Trade Hub" }).first();
+  await expect(card).toBeVisible();
+  await expect(card.getByText("High risk")).toBeVisible();
+  await expect(card.getByText(/raised its own bid \d+ times? in a row/).first()).toBeVisible();
+  await expect(page.getByText(/not an accusation|not a measurement of AgriConnect itself/).first()).toBeVisible();
+  await expect(page.getByText("Combined (stacked)")).toBeVisible();
+  expect(await page.locator("li").filter({ hasText: "Pune Agro Exports" }).count()).toBe(0);                // ordinary buyers are not flagged
+  await card.getByRole("button", { name: "Keep watching" }).click();
+  await expect(card.getByText(/Reviewed: watch/)).toBeVisible();
+  const audit = (await apiAs(at, "/admin/audit")).json;
+  expect(audit.some((a: any) => a.action === "trustshield_review")).toBeTruthy();
+  await ctx.close();
+  // farmer side: the flagged buyer's bid carries a "Check this bid" badge with the reason
+  const ft = await farmerToken("9000000004");
+  const lots = (await apiAs(ft, "/listings?mine=true&status=ALL")).json;
+  let found = false;
+  const { ctx: c2, page: p2 } = await sessionFor(browser, ft);
+  for (const l of lots.filter((x: any) => ["LIVE", "ENDED", "SOLD"].includes(x.status))) {
+    const integ = (await apiAs(ft, `/listings/${l.id}/integrity`)).json;
+    if (Object.values(integ.bids ?? {}).some((b: any) => b.level !== "LOW")) {
+      await p2.goto(`/listings/${l.id}`);
+      await expect(p2.getByText("Check this bid").first()).toBeVisible({ timeout: 60_000 });
+      await expect(p2.getByText(/A signal to look closer/).first()).toBeVisible();
+      found = true; break;
+    }
+  }
+  expect(found, "a lot with a flagged bid").toBeTruthy();
+  await c2.close();
+});

@@ -20,6 +20,7 @@ from .routes_analytics import router as analytics_router
 from .routes_tts import router as tts_router
 from .routes_dev import router as dev_router
 from .routes_pricenet import router as pricenet_router
+from .routes_trust import router as trust_router
 from . import transactions
 
 
@@ -65,6 +66,7 @@ app.include_router(tts_router, prefix="/api")
 app.include_router(analytics_router, prefix="/api")
 app.include_router(agent_router, prefix="/api")
 app.include_router(pricenet_router, prefix="/api")
+app.include_router(trust_router, prefix="/api")
 app.mount("/uploads", StaticFiles(directory=UPLOAD_DIR), name="uploads")
 
 

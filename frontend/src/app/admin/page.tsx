@@ -6,9 +6,10 @@ import { useI18n } from "@/lib/i18n";
 import { Badge, Button, Card, Empty, ErrorState, Input, Modal, PageTitle, Skeleton, Stat, StatusBadge, cx, useAsync, useToast } from "@/components/ui";
 import { Guard } from "@/components/Guard";
 import { AdminInsights } from "@/components/Insights";
+import { TrustShieldPanel } from "@/components/TrustShieldPanel";
 
 export default function Page() { return <Guard roles={["admin"]}><Admin /></Guard>; }
-const TABS = ["Overview", "Users", "Listings", "Bids", "Transactions", "Audit log"] as const;
+const TABS = ["Overview", "Users", "Listings", "Bids", "Transactions", "TrustShield", "Audit log"] as const;
 type Ask = { title: string; run: (reason: string) => Promise<any> | void; needReason: boolean };
 type P = { ask: (a: Ask) => void; exec: (fn: () => Promise<any>, ok: string, reload: () => void) => Promise<void> };
 
@@ -37,6 +38,7 @@ function Admin() {
       {tab === "Listings" && <Listings ask={setAsk} exec={exec} />}
       {tab === "Bids" && <Bids ask={setAsk} exec={exec} />}
       {tab === "Transactions" && <Txns ask={setAsk} exec={exec} />}
+      {tab === "TrustShield" && <TrustShieldPanel toast={toast} />}
       {tab === "Audit log" && <Audit />}
       <Modal open={!!ask} onClose={close} title={ask?.title ?? ""}>
         {ask?.needReason && <><label className="text-sm font-semibold" htmlFor="rs">{t("Reason (recorded in the audit log, shown to the user)")}</label><Input id="rs" className="mt-1" value={reason} onChange={(e) => setReason(e.target.value)} autoFocus /></>}

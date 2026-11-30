@@ -1,0 +1,94 @@
+{
+ "records": 6321,
+ "shill_records": 675,
+ "auctions": 807,
+ "test_records": 1622,
+ "test_shill": 168,
+ "threshold": 0.798,
+ "features": [
+  "Bidder_Tendency",
+  "Bidding_Ratio",
+  "Successive_Outbidding"
+ ],
+ "stack_weights": {
+  "iforest": 7.677,
+  "ocsvm": 1.982,
+  "lof": 2.069,
+  "gbm": 7.784
+ },
+ "detectors": {
+  "iforest": {
+   "roc_auc": 0.9895,
+   "pr_auc": 0.9002,
+   "precision": 0.845,
+   "recall": 0.81,
+   "f1": 0.827
+  },
+  "ocsvm": {
+   "roc_auc": 0.9208,
+   "pr_auc": 0.8681,
+   "precision": 0.891,
+   "recall": 0.726,
+   "f1": 0.8
+  },
+  "lof": {
+   "roc_auc": 0.8933,
+   "pr_auc": 0.6835,
+   "precision": 0.839,
+   "recall": 0.685,
+   "f1": 0.754
+  },
+  "gbm": {
+   "roc_auc": 0.9967,
+   "pr_auc": 0.9671,
+   "precision": 0.863,
+   "recall": 0.976,
+   "f1": 0.916
+  },
+  "ensemble": {
+   "roc_auc": 0.9868,
+   "pr_auc": 0.9253,
+   "precision": 0.814,
+   "recall": 0.887,
+   "f1": 0.849
+  }
+ },
+ "detectors_mean_5_splits": {
+  "iforest": {
+   "roc_auc": 0.99,
+   "pr_auc": 0.903,
+   "precision": 0.791,
+   "recall": 0.892,
+   "f1": 0.836
+  },
+  "ocsvm": {
+   "roc_auc": 0.935,
+   "pr_auc": 0.867,
+   "precision": 0.843,
+   "recall": 0.789,
+   "f1": 0.812
+  },
+  "lof": {
+   "roc_auc": 0.909,
+   "pr_auc": 0.724,
+   "precision": 0.827,
+   "recall": 0.706,
+   "f1": 0.759
+  },
+  "gbm": {
+   "roc_auc": 0.996,
+   "pr_auc": 0.961,
+   "precision": 0.863,
+   "recall": 0.967,
+   "f1": 0.911
+  },
+  "ensemble": {
+   "roc_auc": 0.993,
+   "pr_auc": 0.938,
+   "precision": 0.822,
+   "recall": 0.921,
+   "f1": 0.868
+  }
+ },
+ "source": "UCI Shill Bidding Dataset (CC BY 4.0), auctions held out by Auction_ID; 5 random splits averaged"
+}

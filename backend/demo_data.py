@@ -7,7 +7,7 @@ import random
 from datetime import timedelta
 from decimal import Decimal as D, ROUND_HALF_UP
 
-from sqlalchemy import select
+from sqlalchemy import select, func
 
 from app import models as m
 from app.core import hash_password
@@ -78,6 +78,7 @@ def populate(db):
     b5 = user(role="buyer", email="buyer5@agriconnect.demo", password_hash=PW, name="Mysuru Organic Foods", buyer_type="retailer", verified=True, state="Karnataka", district="Mysuru", lat=12.2958, lon=76.6394)
     b6 = user(role="buyer", email="buyer6@agriconnect.demo", password_hash=PW, name="Pune Agro Exports", buyer_type="wholesaler", verified=True, state="Maharashtra", district="Pune", lat=18.5204, lon=73.8567)
     user(role="buyer", email="suspended@agriconnect.demo", password_hash=PW, name="Suspended Trader (demo)", buyer_type="consumer", verified=True, suspended=True, state="Karnataka", district="Hubballi")
+    b7 = user(role="buyer", email="buyer7@agriconnect.demo", password_hash=PW, name="Swift Trade Hub", buyer_type="wholesaler", verified=True, state="Karnataka", district="Bengaluru", lat=12.9716, lon=77.5946, age_days=12)
     kisan = user(role="company", email="kisan@agriconnect.demo", password_hash=PW, name="Kisan Rep", company_name="Kisan Seeds Co", verified=True)
     newco = U["newco@agriconnect.demo"]
     buyers = [b1, b2, b3, b5, b6]
@@ -216,6 +217,20 @@ def populate(db):
     for f, plan in plans.items():
         for crop, qty, status, days, tx, win in plan:
             listings.append(make_listing(f, crop, qty, status, days, txn_status=tx, winner=win, accurate=not (crop == "Cotton" and days == 8)))
+    # a shill-style pattern for TrustShield: one buyer repeatedly out-bids ITSELF on one farmer's lots and never wins (planted, labelled demo data)
+    for li in [x for x in listings if x.farmer_id == farmers[3].id and x.status in ("SOLD", "LIVE")][:3]:
+        top = (db.scalar(select(func.max(m.Bid.price)).where(m.Bid.listing_id == li.id)) if li.status == "LIVE" else li.min_price) or li.min_price
+        t0 = max(li.starts_at + timedelta(minutes=20), li.created_at)
+        prev = None
+        for k in range(5):
+            top = top + D(str(R.choice([5, 10, 15] if li.status == "SOLD" else [10, 15, 20])))
+            bid = m.Bid(listing_id=li.id, buyer_id=b7.id, term="PICKUP", price=top.quantize(Q), quantity_kg=li.quantity_kg, revision=k + 1,
+                        status="ACTIVE", created_at=t0 + timedelta(minutes=7 * k))
+            if prev is not None:
+                prev.status = "SUPERSEDED"
+            db.add(bid); prev = bid
+        prev.status, prev.reason = ("REJECTED", "Listing sold to another bid") if li.status == "SOLD" else ("ACTIVE", None)
+    db.flush()
     # one listing cancelled by admin (no bids), for the admin demo
     lc = m.Listing(farmer_id=farmers[5].id, crop="Wheat", quantity_kg=D(100000), quality="C", expected_price=D(9000), min_price=D(8000), state="Punjab", district="Ludhiana",
                    lat=30.901, lon=75.8573, images=["/uploads/demo-wheat.svg"], description="Unrealistic quantity and price", status="CANCELLED",

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { ArrowUpRight, Scale, Truck, Hand, SlidersHorizontal } from "lucide-react";
+import { ArrowUpRight, Scale, Truck, Hand, SlidersHorizontal, ShieldCheck, ShieldAlert } from "lucide-react";
 import { api, inr, kg } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import { Badge, Button, Card, Empty, Field, Input, Label, Notice, cx } from "./ui";
@@ -13,6 +13,8 @@ export function FairDeal({ listingId, refreshKey, onAccept, onReject, busyId, ed
   const [data, setData] = useState<any>(null);
   const [rate, setRate] = useState("1.5"); const [handling, setHandling] = useState("10"); const [other, setOther] = useState("0");
   const [err, setErr] = useState("");
+  const [integ, setInteg] = useState<Record<string, any>>({});
+  useEffect(() => { api<any>(`/listings/${listingId}/integrity`).then((d) => setInteg(d.bids ?? {})).catch(() => setInteg({})); }, [listingId, refreshKey]);
   useEffect(() => {
     const id = setTimeout(() => api(`/listings/${listingId}/fairdeal?transport_rate=${rate || 0}&handling=${handling || 0}&other=${other || 0}`).then((d) => { setData(d); setErr(""); }).catch((e) => setErr(e.message)), 250);
     return () => clearTimeout(id);
@@ -39,7 +41,12 @@ export function FairDeal({ listingId, refreshKey, onAccept, onReject, busyId, ed
                     <div className="flex flex-wrap items-center gap-2"><span className="font-display text-xl text-forest-900">{r.buyer}</span>
                       {r.accepted && <Badge tone="blue">{t("Accepted")}</Badge>}
                       {r.net_rank === 1 && <Badge tone="green">{t("Best for you")}</Badge>}
+                      {integ[r.bid_id] && (integ[r.bid_id].level === "LOW"
+                        ? <span className="inline-flex items-center gap-1 text-xs font-semibold text-forest-700" title={t("TrustShield found no suspicious bidding pattern")}><ShieldCheck className="size-4" aria-hidden />{t("Bid looks genuine")}</span>
+                        : <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800" title={integ[r.bid_id].reasons.join("; ")}><ShieldAlert className="size-4" aria-hidden />{t("Check this bid")}</span>)}
+                      {integ[r.bid_id] && <span className="text-xs text-ink-3">{integ[r.bid_id].trust_new ? t("New buyer") : `${t("Buyer trust")} ${integ[r.bid_id].trust}/100`}</span>}
                       {r.reversal && <Badge tone="amber">{t("Price rank")} #{r.price_rank} → {t("Net rank")} #{r.net_rank}</Badge>}</div>
+                    {integ[r.bid_id] && integ[r.bid_id].level !== "LOW" && <p className="mt-1 text-sm text-amber-800">{t("TrustShield flag")}: {integ[r.bid_id].reasons.join("; ")}. {t("A signal to look closer — not proof.")}</p>}
                     <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-2">
                       <span className="inline-flex items-center gap-1">{r.term === "PICKUP" ? <Hand className="size-4" aria-hidden /> : <Truck className="size-4" aria-hidden />}{r.term === "PICKUP" ? t("Buyer picks up") : t("You deliver")}{r.term === "DELIVER" && ` · ~${Number(r.distance_km).toFixed(0)} km`}</span>
                       <span>{kg(r.quantity_kg)}</span>{Number(r.unsold_kg) > 0 && <span className="font-semibold text-amber-700">{kg(r.unsold_kg)} {t("left unsold")}</span>}</p>

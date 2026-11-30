@@ -14,17 +14,25 @@ The highest price is not always the best deal. FairDeal estimates, per bid:
 coordinates) × an editable rate. Calculated and unit-tested in the backend (`backend/app/fairdeal.py`); the agent only explains the result.
 It is always labelled an **estimate**, never guaranteed income.
 
+## More winning features (all free, local, tested)
+| Feature | What it does | How |
+|---|---|---|
+| **WaitWise** | "Accept now or wait?" for the farmer's best bid: expected net after waiting 3-28 days, with range, spoilage, rain risk and chance of beating today | Uses PriceNet + FairDeal net + labelled per-crop spoilage/storage assumptions + free Open-Meteo rain forecast; urgency slider; says ACCEPT / SPLIT / WAIT with the reason (`backend/app/waitwise.py`) |
+| **PriceNet** | Our own price-range model: persistence + damped ETS + Ridge + HistGradientBoosting + Chronos-Bolt Tiny (pretrained, local) stacked with learned weights and a conformal P10-P90 band | Rolling-origin evaluation in 3 disjoint folds; shows the naive baseline when it does not win. On **real Agmarknet** rice/wheat history (2012-2016, 8 series) it beat the baseline on 6 of 8 and its band covered 70% (target 80%) - `docs/evidence/pricenet_real.json` |
+| **TrustShield** | Explainable shill-bid risk (Isolation Forest, One-Class SVM, Local Outlier Factor, Gradient Boosting, stacked) + admin risk queue + "Check this bid" badge for farmers + transparent buyer/farmer Trust Score | Trained/validated on the public UCI Shill Bidding dataset (held-out auctions: ROC-AUC 0.99, F1 0.87; the supervised model alone scores F1 0.91 - reported honestly) - `docs/evidence/trustshield_uci.json`. A flag needs repeated bids and a plain reason; it is never an accusation |
+| **KrishiPool** | Nearby farmers (<= 75 km, same crop) pool lots into one truckload lot; lowest declared grade, highest member minimum price; money and sale points split by quantity x grade, transport shared | Row-locked joins/listing, largest-remainder rounding (shares add up to the paisa), 13 backend tests incl. concurrency |
+
 ## Features (by module)
 | Module | What is built |
 |---|---|
-| M1 Registration/profile | Mobile + OTP (**simulated**, labelled), free, language at registration, profile, dashboard |
+| M1 Registration/profile | One-screen mobile + OTP sign-in/sign-up (**simulated delivery**, labelled; hashed, 5 min, 5 tries, cooldown, single use), free, language at registration, profile, dashboard |
 | M2 Marketplace | Listings with photos, quantity, farmer-declared quality, harvest date, expected + minimum price; search by crop/location/quantity/quality/price; per-listing farmer↔verified-buyer chat |
 | M3 Live bidding | Per-delivery-term ascending price ladders, raise/outbid/reject, anti-sniping clock (60 s, max 5), live order book + chart over WebSockets with sequence numbers, notifications |
 | M4 KrishiSathi agent | Typed backend tools (prices, markets, forecast, best bid, listing draft, points, offers, FAQ); confirmation required for any write |
 | M5 Multilingual voice | 22 scheduled languages + English selectable; browser speech in/out where supported (see `LANGUAGES.md`) |
 | M6 Rewards | Points for profile/listing/responding/accurate info/sales; pending → confirmed → void; redeem in store (1 pt = ₹1, 20 % cap); loyalty credits, **not cash** |
 | M7 Equipment store | Seeds, fertilizers, tools, equipment; company offers; farmer-only discounts; compare up to 3; recommendations; checkout, tracking, history; company interface |
-| M8 Market intelligence | Prices across markets, history vs current, demand proxy, market recommendation, Ridge forecast vs naive baseline with MAE/RMSE and uncertainty band |
+| M8 Market intelligence | Prices across markets, history vs current, demand proxy, market recommendation, Ridge forecast vs naive baseline with MAE/RMSE and uncertainty band, **PriceNet** ensemble |
 | M9 Buyer wallet | Sandbox top-up with HMAC-signed callbacks (duplicates ignored), balance, history, receipts, refunds, low-balance alerts; optional until payment |
 | Admin | Verify/suspend users, hide listings, void bids (with reason), cancel/refund transactions, audit log, points rules |
 
@@ -46,8 +54,9 @@ Also: `docs/TEST_REPORT.html` (test, forecast, language, accessibility and load 
 ## What is simulated or demo (honest list)
 - **OTP**: simulated — no SMS is sent; the code is shown on screen and labelled.
 - **Payments**: an in-app **sandbox** simulator signs and verifies callbacks like a gateway would. There is **no real payment gateway**.
-- **Market data**: a **synthetic demo seed**, labelled "Demo seed" everywhere. A real Agmarknet/data.gov.in CSV can be loaded with `app/marketdata.py::load_csv`.
-- **Translations**: machine-translated with AI4Bharat IndicTrans2 and marked *unreviewed* (English is the only reviewed locale).
+- **Market data**: the live market screens use a **synthetic demo seed**, labelled "Demo seed" everywhere. PriceNet is *evaluated* on real government Agmarknet history (rice and wheat, 2012-2016, public archive) labelled "Historical". A real CSV can be loaded with `app/marketdata.py::load_csv`.
+- **Translations**: machine-translated locally with Meta NLLB-200 and marked *unreviewed*. Bodo, Dogri and Konkani have no free model and show a labelled Hindi fallback.
+- **WaitWise** spoilage/storage figures are labelled per-crop assumptions, not measurements; TrustShield metrics come from a public eBay-style dataset, not from this platform.
 - **Voice**: uses the browser's built-in speech APIs; coverage varies by browser/language — see `LANGUAGES.md`.
 - **Quality grades** are farmer-declared and shown as such.
 
@@ -76,11 +85,12 @@ uvicorn app.main:app --port 8000
 # 3. frontend (new terminal)
 cd frontend && npm install && npm run dev             # http://localhost:3000
 ```
+**One command for everything on Windows** (database, API, web, Kannada voice, Chronos forecast service): `powershell -ExecutionPolicy Bypass -File scripts\start_all.ps1`. The optional Chronos service (`forecast_service/`) needs a venv with `torch` + `chronos-forecasting`; without it PriceNet combines 4 local algorithms and says so.
 With Docker: `docker compose up --build` (see `docker-compose.yml`).
 
 **Demo accounts** (all demo data; password for every non-farmer account `Demo@1234`):
 farmers log in with a mobile number + simulated OTP (shown on screen): `9000000001` (Ravi, Kannada, the fully loaded demo farmer) and `9000000002`–`9000000006` ·
-buyers `buyer1@…`, `buyer2@…`, `buyer3@…`, `buyer5@…`, `buyer6@…` (all `@agriconnect.demo`) · `buyer4@` (unverified, for the verification demo) · companies `agrotech@`, `kisan@`, `newco@` · admin `admin@agriconnect.demo`.
+buyers `buyer1@…`, `buyer2@…`, `buyer3@…`, `buyer5@…`, `buyer6@…`, `buyer7@…` (Swift Trade Hub: a planted shill-style pattern for the TrustShield demo; all `@agriconnect.demo`) · `buyer4@` (unverified, for the verification demo) · companies `agrotech@`, `kisan@`, `newco@` · admin `admin@agriconnect.demo`.
 **Rich demo dataset** (`backend/demo_data.py`): 6 farmers, 7 buyers, 3 companies, 36 lots in every state, ~200 bids over 30 days, transactions in every status, wallet and points ledgers, store orders, chats, notifications, offers and an audit trail, so every screen, report and chart is populated (verified by an automated crawl: `frontend/e2e/demo-data.spec.ts`). Brand-new accounts start empty on purpose and show friendly first-use guidance.
 **One-command reset**: start the API with `ALLOW_DEV_RESET=1`, then `curl -X POST "localhost:8000/api/dev/reset?mode=demo"` (rich data) or without `mode` (minimal); or stop the API and run `python backend/seed.py`.
 
@@ -104,7 +114,8 @@ Interactive API docs: **http://localhost:8000/docs**. Environment variables: `.e
 ## Attribution
 - Frameworks: Next.js, React, Tailwind CSS, Chart.js, lucide-react, FastAPI, SQLAlchemy, scikit-learn, pandas, NumPy, Playwright, PostgreSQL.
 - Fonts: Fraunces and Figtree (Google Fonts, OFL).
-- Translation: AI4Bharat **IndicTrans2** (`ai4bharat/indictrans2-en-indic-dist-200M`, MIT) run locally.
-- Market data: synthetic demo seed generated by this project. Agmarknet / data.gov.in are the intended real sources (not bundled).
+- Translation: Meta **NLLB-200** distilled 600M (CC-BY-NC 4.0) run locally; Kannada speech: Meta MMS-TTS.
+- Forecasting: Amazon **Chronos-Bolt Tiny** (Apache-2.0), statsmodels, scikit-learn. Weather: **Open-Meteo** (CC BY 4.0, free, no key).
+- Data: **UCI Shill Bidding Dataset** (CC BY 4.0, Alhamdani/Alzahrani, 2018); **Agmarknet** government price history via the public archive github.com/iancovert/Agmarknet (2008-2017; source Directorate of Marketing & Inspection); live market screens use a synthetic demo seed.
 - Maps/coordinates: OpenStreetMap city-centre coordinates (© OpenStreetMap contributors, ODbL) for straight-line distance estimates.
 - Problem statement: CS&E, JNN College of Engineering, Shivamogga.

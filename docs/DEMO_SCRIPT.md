@@ -14,7 +14,10 @@ Backup: `docs/evidence/` screenshots + the recorded video; local run needs no in
 | 6 | "**The highest price is not always the best deal.**" | Farmer's FairDeal panel → point at **Price rank #2 → Net rank #1** and "You keep per quintal" | Transport vs pickup, estimate label, what-if sliders |
 | 7 | "She rejects one, accepts the best for her." | **Reject** one → **Accept this bid** → confirm | Listing closes; transaction + **pending** points |
 | 8 | "The buyer pays from the wallet; delivery is confirmed." | Buyer → Pay from wallet → receipt; farmer **Mark dispatched**; buyer **confirm delivery** | Points move pending → confirmed; ledger reconciles |
-| 9 | "Then the extras" (as time allows) | Store: compare 3 products, redeem points, order, track · KrishiSathi in Kannada (Listen button) · Market forecast vs baseline · language switch (RTL: Urdu) · Admin overview charts, void a bid, audit log · Reports → Print | Rewards, equipment, agent, 22 languages, forecast honesty, admin |
+| 8b | "Should she accept now or wait?" | Farmer lot with bids -> **WaitWise** card: move the urgency slider, read the table, point at the rain/assumption labels | Honest estimate, ACCEPT / SPLIT / WAIT with the reason |
+| 8c | "Can she trust these bids?" | Farmer: **Check this bid** badge on Swift Trade Hub (farmer 9000000004's lot) -> Admin **TrustShield** tab: risk 97, plain reasons, Keep watching -> Audit log | Four algorithms, UCI-validated, flag not accusation |
+| 8d | "Small lot? Pool with neighbours." | Farmer 9000000001 -> **Pool with neighbours** -> join the Rice pool -> farmer 9000000002 **Lock and list** -> one 1,700 kg lot | Truckload power, fair split, shares to the paisa |
+| 9 | "Then the extras" (as time allows) | Store: compare 3 products, redeem points, order, track · KrishiSathi in Kannada (Listen button) · Market **PriceNet** forecast range vs baseline (honest label) · language switch (RTL: Urdu) · Admin overview charts, void a bid, audit log · Reports → Print | Rewards, equipment, agent, 22 languages, forecast honesty, admin |
 
 ## If something breaks
 - No internet for Chrome speech: type instead (the app says so). - API down: show the recorded video. - A page errors: reload; state is in PostgreSQL.

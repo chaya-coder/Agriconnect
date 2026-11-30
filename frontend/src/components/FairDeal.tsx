@@ -6,7 +6,7 @@ import { useI18n } from "@/lib/i18n";
 import { Badge, Button, Card, Empty, Field, Input, Label, Notice, cx } from "./ui";
 
 type Row = { bid_id: number; buyer: string; term: string; price: string; quantity_kg: string; gross: string; transport: string; handling: string; other: string;
-  net_total: string; net_per_qtl: string; unsold_kg: string; distance_km: string; price_rank: number; net_rank: number; reversal: boolean };
+  net_total: string; net_per_qtl: string; unsold_kg: string; distance_km: string; price_rank: number; net_rank: number; reversal: boolean; accepted?: boolean };
 
 export function FairDeal({ listingId, refreshKey, onAccept, onReject, busyId, editable }: { listingId: number; refreshKey: number; onAccept: (id: number, buyer: string) => void; onReject: (id: number) => void; busyId: number | null; editable: boolean }) {
   const { t } = useI18n();
@@ -28,6 +28,7 @@ export function FairDeal({ listingId, refreshKey, onAccept, onReject, busyId, ed
         <p className="mt-1 text-forest-200">{t("The highest price may not leave you the most money. This ranks bids by what you keep per quintal after transport and handling.")}</p>
       </div>
       <div className="space-y-5 p-5 sm:p-6">
+        {data.closed && <Notice tone="info">{t("This lot is sold. Below is the final comparison of the bids that were open when you accepted one.")}</Notice>}
         {data.insight && <Notice tone="ok" title={t("Price reversal found")}>{data.insight.text}</Notice>}
         {!rows.length ? <Empty title={t("No active bids yet")} hint={t("When buyers bid, FairDeal ranks them here.")} /> : (
           <ul className="space-y-3">
@@ -36,6 +37,7 @@ export function FairDeal({ listingId, refreshKey, onAccept, onReject, busyId, ed
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <div className="flex flex-wrap items-center gap-2"><span className="font-display text-xl text-forest-900">{r.buyer}</span>
+                      {r.accepted && <Badge tone="blue">{t("Accepted")}</Badge>}
                       {r.net_rank === 1 && <Badge tone="green">{t("Best for you")}</Badge>}
                       {r.reversal && <Badge tone="amber">{t("Price rank")} #{r.price_rank} → {t("Net rank")} #{r.net_rank}</Badge>}</div>
                     <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-2">

@@ -1,4 +1,4 @@
-"""One-command reset + demo seed:  python seed.py   (all data is DEMO data and labelled as such).
+"""One-command reset + demo seed:  python seed.py [--minimal]   (all data is DEMO data and labelled as such).
 Accounts (password for non-farmers: Demo@1234; farmers use OTP, demo farmer phone 9000000001):
   admin@agriconnect.demo | company: agrotech@agriconnect.demo | buyers: buyer1/2/3@agriconnect.demo"""
 import sys
@@ -14,7 +14,7 @@ from app.models import now
 PW = hash_password("Demo@1234")
 
 
-def run(inplace: bool = False):
+def run(inplace: bool = False, demo: bool = True):
     """inplace=True truncates instead of dropping, so it is safe while the API server is running (used by the E2E reset)."""
     if inplace:
         from sqlalchemy import text
@@ -66,9 +66,13 @@ def run(inplace: bool = False):
                         state="Karnataka", district="Shivamogga", lat=13.9299, lon=75.5681, status="UNSOLD", starts_at=now() - timedelta(days=9), ends_at=now() - timedelta(days=8), description="Demo history lot")
         db.add(old)
         seed_synthetic(db)
+        if demo:
+            import demo_data
+            print("Rich demo data:", demo_data.populate(db))
         db.commit()
     print("Seeded. Demo farmer phone 9000000001 (OTP shown on screen, simulated). Others: password Demo@1234")
 
 
 if __name__ == "__main__":
-    run()
+    import sys
+    run(demo="--minimal" not in sys.argv)   # default: rich demo data; --minimal for the small dataset the automated tests use

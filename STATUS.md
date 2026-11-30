@@ -23,6 +23,7 @@ _Last updated: 30 Nov 2026. States: **DONE** (built + verified by a test that ra
 | M8 | Market intelligence + forecast | `/market` | `/market/*` | market_prices | E8, forecast metrics in UI | 8 | DONE (data is a labelled demo seed) |
 | M9 | Buyer wallet | `/wallet`, `/transactions/[id]` | `/wallet/*`, `/transactions/*` | wallet_entries, payment_intents | test_flow, E1, E3 | 3, 7 | DONE (sandbox) |
 | ADM | Admin + audit log | `/admin` | `/admin/*` | audit_log, settings | E9 | 8 | DONE |
+| DATA | Rich demo dataset (`backend/demo_data.py`, `python seed.py`; `--minimal` for tests) | all screens | `/dev/reset?mode=demo` | all | test_demo_data (8), demo-data.spec (17) | all | DONE |
 | RPT | Reports with charts | dashboards, `/reports` (print/CSV), `docs/TEST_REPORT.html` | `/analytics/*` | — | test_analytics (3), E9, E8 | 8 | DONE |
 
 Optional items (QR produce passport, image processing, multi-agent): **not built** (planned only after everything above passes). Blockchain: not planned.
@@ -30,11 +31,12 @@ Optional items (QR produce passport, image processing, multi-agent): **not built
 ## Test evidence (real numbers from runs on 30 Nov 2026; charts in `docs/TEST_REPORT.html`, raw files in `docs/evidence/`)
 | Suite | Passed | Failed | Blocked / not executed |
 |---|---|---|---|
-| Backend pytest (FairDeal, ladders, accept/reject, wallet, refunds, signed callbacks, 50-bid race, double accept, agent 34 cases, analytics, TTS proxy) | **54** | 0 | 0 |
-| End-to-end Playwright on real frontend + backend + PostgreSQL (E1 desktop + 360 px, E2, E3, E4, E5, E6 x2, E8, E9, E10, E7 across 23 languages, accessibility x2 viewports, keyboard) | **38** | 0 | 0 |
+| Backend pytest (FairDeal, ladders, accept/reject, wallet, refunds, signed callbacks, 50-bid race, double accept, agent 34 cases, analytics, TTS proxy, demo-data ledger consistency) | **71** | 0 | 0 |
+| End-to-end Playwright on real frontend + backend + PostgreSQL (E1 desktop + 360 px, E2, E3, E4, E5, E6 x2, E8, E9, E10, E7 across 23 languages, accessibility x2 viewports, keyboard, **17 empty-state crawls** over every seeded persona and page) | **55** | 0 | 0 |
 | E1 full trade, three consecutive runs per viewport | **6 / 6** | 0 | — |
 | Accessibility: axe-core WCAG 2 A/AA on 36 page scans (all roles, desktop + 360 px) | 36 scans, **0 findings of any severity** | 0 | manual screen-reader pass **not executed** |
 | Load run (autocannon + 400-bid storm, 20 concurrent) | 0 server errors; storm: 118 accepted, 282 ladder rejections; integrity checks held | 0 | k6 not used (not installed) |
+| Rich demo dataset: no seeded persona (6 farmers, 5 buyers, admin, 3 companies) sees an empty state or empty chart on any page (`demo-data.spec.ts`) | **17 / 17** | 0 | brand-new accounts start empty by design |
 | Clean-clone audit of the published repo (`scripts/audit_clean_clone.sh`: checklist files, pip install, 54 backend tests, npm ci, tsc, next build, seed) | **all checks passed** (`docs/evidence/clean-clone-audit.txt`) | 0 | — |
 | Secret scan (files + git history), `npm audit`, `pip-audit` | clean / 0 vulnerabilities / none | 0 | — |
 | Voice: recorded audio recognition per language | — | — | **Not executed** (needs a human with a microphone; see `LANGUAGES.md`) |

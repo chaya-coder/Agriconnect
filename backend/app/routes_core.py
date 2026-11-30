@@ -129,7 +129,7 @@ def listing_dict(li: Listing, db: Session, viewer: User | None = None) -> dict:
          "quantity_kg": li.quantity_kg, "quality": li.quality, "quality_note": "Farmer-declared (not independently verified)",
          "harvest_date": li.harvest_date, "expected_price": li.expected_price, "state": li.state, "district": li.district,
          "lat": li.lat, "lon": li.lon, "images": li.images, "description": li.description, "status": li.status,
-         "ends_at": li.ends_at, "highest_bid": top, "bidders": n, "created_at": li.created_at, "seq": li.event_seq}
+         "ends_at": li.ends_at, "cancel_reason": li.cancel_reason, "highest_bid": top, "bidders": n, "created_at": li.created_at, "seq": li.event_seq}
     if viewer and (viewer.id == li.farmer_id or viewer.role == "admin"):
         d["min_price"] = li.min_price
     return d
@@ -326,11 +326,15 @@ def fairdeal(lid: int, transport_rate: Decimal | None = None, handling: Decimal 
         a.handling_per_qtl = max(handling, Decimal(0))
     if other is not None:
         a.other_costs = max(other, Decimal(0))
-    bids = db.execute(select(Bid).where(Bid.listing_id == lid, Bid.status == "ACTIVE")).scalars().all()
+    bids = bidding.board_bids(db, li)
     inputs = [BidInput(b.id, b.buyer.name, b.price, b.quantity_kg, b.term,
                        haversine_km(li.lat, li.lon, b.buyer.lat, b.buyer.lon) if b.term == "DELIVER" else Decimal(0)) for b in bids]
     out = rank(inputs, li.quantity_kg, a)
-    out["source"] = "Computed by AgriConnect backend from active bids"
+    accepted = {b.id for b in bids if b.status == "ACCEPTED"}
+    for r in out["rows"]:
+        r["accepted"] = r["bid_id"] in accepted
+    out["closed"] = li.status == "SOLD"
+    out["source"] = "Computed by AgriConnect backend from " + ("the final bids when the lot sold" if li.status == "SOLD" else "active bids")
     out["computed_at"] = now()
     out["label"] = "Estimate"
     return out

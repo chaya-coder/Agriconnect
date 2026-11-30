@@ -75,6 +75,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
   if (!li) return <div className="space-y-4"><Skeleton className="h-40" /><Skeleton className="h-72" /></div>;
   const img = li.images?.[0] ? ROOT + li.images[0] : null;
   const closed = !["LIVE"].includes(li.status);
+  const showBoard = !["DRAFT", "CANCELLED"].includes(li.status);   // drafts and cancelled lots have no bidding board to show
 
   return (
     <div className="space-y-6">
@@ -104,14 +105,16 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
       </Card>
 
       {!user && <Notice tone="info" title={t("Log in to see the live order book")}><Link href="/login" className="font-semibold underline">{t("Log in")}</Link> · <Link href="/register" className="font-semibold underline">{t("Register free")}</Link></Notice>}
-      {closed && li.status !== "DRAFT" && <Notice tone="warn" title={t("Bidding is closed")}>{li.status === "ENDED" ? t("The farmer can still accept a bid for 24 hours after the end.") : t("This listing is no longer open for new bids.")}</Notice>}
+      {li.status === "CANCELLED" && <Notice tone="warn" title={t("This listing was cancelled")}>{li.cancel_reason || t("Cancelled before any bids.")}</Notice>}
+      {li.status === "DRAFT" && isFarmer && <Notice tone="info" title={t("This listing is a draft")}>{t("Publish it to open live bidding.")}</Notice>}
+      {closed && !["DRAFT", "CANCELLED"].includes(li.status) && <Notice tone="warn" title={t("Bidding is closed")}>{li.status === "ENDED" ? t("The farmer can still accept a bid for 24 hours after the end.") : t("This listing is no longer open for new bids.")}</Notice>}
 
       <div className="grid items-start gap-6 lg:grid-cols-[1.25fr_1fr]">
         <div className="space-y-6">
-          {isFarmer && <FairDeal listingId={lid} refreshKey={rk} editable={li.status === "LIVE" || li.status === "ENDED"} busyId={busyId} onAccept={(id, buyer) => setAccepting({ id, buyer })}
+          {isFarmer && showBoard && <FairDeal listingId={lid} refreshKey={rk} editable={li.status === "LIVE" || li.status === "ENDED"} busyId={busyId} onAccept={(id, buyer) => setAccepting({ id, buyer })}
             onReject={(id) => { setBusyId(id); act(() => api(`/bids/${id}/reject`, { body: { reason: "" } }), t("Bid rejected — the buyer can bid again")); }} />}
 
-          {book && (
+          {book && showBoard && (
             <Card>
               <div className="mb-4 flex items-center justify-between"><h2 className="flex items-center gap-2 text-2xl text-forest-900"><Gavel className="size-5 text-amber-600" aria-hidden />{t("Live order book")}</h2><Badge tone="green" dot>{t("Live")}</Badge></div>
               <div className="grid gap-4 sm:grid-cols-2">
@@ -129,7 +132,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
               <div className="mt-6"><BidChart series={book.series} minPrice={isFarmer ? Number(li.min_price) : undefined} /></div>
             </Card>)}
 
-          {(isFarmer || isBuyer) && bids.length > 0 && (
+          {(isFarmer || isBuyer) && showBoard && bids.length > 0 && (
             <Card>
               <h2 className="mb-3 flex items-center gap-2 text-2xl text-forest-900"><History className="size-5 text-amber-600" aria-hidden />{t("Bid history")}</h2>
               <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={t("Bid history")}><table className="w-full text-sm"><thead><tr className="text-start text-ink-3"><th className="py-2 pe-3 text-start font-semibold">{t("Buyer")}</th><th className="pe-3 text-start font-semibold">{t("Price")}</th><th className="pe-3 text-start font-semibold">{t("Qty")}</th><th className="pe-3 text-start font-semibold">{t("Term")}</th><th className="text-start font-semibold">{t("Status")}</th></tr></thead>

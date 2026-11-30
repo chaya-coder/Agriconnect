@@ -71,20 +71,22 @@ createdb -p 5433 -U postgres agriconnect
 python -m venv .venv && . .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r backend/requirements.txt
 cp .env.example .env                                  # defaults work; edit DATABASE_URL if needed
-cd backend && python seed.py                          # demo data (drops & recreates tables)
+cd backend && python seed.py                          # RICH demo data (drops & recreates tables); add --minimal for the small set the tests use
 uvicorn app.main:app --port 8000
 # 3. frontend (new terminal)
 cd frontend && npm install && npm run dev             # http://localhost:3000
 ```
 With Docker: `docker compose up --build` (see `docker-compose.yml`).
 
-**Demo accounts** (all demo data): farmer phone `9000000001` (OTP shown on screen) · buyers `buyer1@agriconnect.demo`,
-`buyer2@…`, `buyer3@…` · company `agrotech@agriconnect.demo` · admin `admin@agriconnect.demo` · password `Demo@1234`.
-**One-command reset**: `ALLOW_DEV_RESET=1` on the API then `POST /api/dev/reset`, or stop the API and run `python backend/seed.py`.
+**Demo accounts** (all demo data; password for every non-farmer account `Demo@1234`):
+farmers log in with a mobile number + simulated OTP (shown on screen): `9000000001` (Ravi, Kannada, the fully loaded demo farmer) and `9000000002`–`9000000006` ·
+buyers `buyer1@…`, `buyer2@…`, `buyer3@…`, `buyer5@…`, `buyer6@…` (all `@agriconnect.demo`) · `buyer4@` (unverified, for the verification demo) · companies `agrotech@`, `kisan@`, `newco@` · admin `admin@agriconnect.demo`.
+**Rich demo dataset** (`backend/demo_data.py`): 6 farmers, 7 buyers, 3 companies, 36 lots in every state, ~200 bids over 30 days, transactions in every status, wallet and points ledgers, store orders, chats, notifications, offers and an audit trail, so every screen, report and chart is populated (verified by an automated crawl: `frontend/e2e/demo-data.spec.ts`). Brand-new accounts start empty on purpose and show friendly first-use guidance.
+**One-command reset**: start the API with `ALLOW_DEV_RESET=1`, then `curl -X POST "localhost:8000/api/dev/reset?mode=demo"` (rich data) or without `mode` (minimal); or stop the API and run `python backend/seed.py`.
 
 ## Tests
 ```bash
-cd backend && pytest tests            # FairDeal, ladders, accept/reject, wallet/refund, callbacks, concurrency, agent, analytics (54 tests)
+cd backend && pytest tests            # FairDeal, ladders, accept/reject, wallet/refund, callbacks, concurrency, agent, analytics, demo-data consistency (71 tests)
 cd frontend && npx playwright test    # end-to-end on real frontend + backend + PostgreSQL (needs API with ALLOW_DEV_RESET=1)
 ```
 Concurrency tests run on real PostgreSQL (50 simultaneous bids, double accept, duplicate payment callback).

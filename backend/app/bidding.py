@@ -173,10 +173,23 @@ def accept_bid(db: Session, bid_id: int, farmer: User) -> Txn:
     return txn
 
 
+CLOSED_REASON = "Listing sold to another bid"
+
+
+def board_bids(db: Session, li: Listing) -> list[Bid]:
+    """Bids shown on the board. Live/ended lots: active bids. A SOLD lot keeps showing its final comparison
+    (the accepted bid plus the bids that were still open when it sold) instead of an empty board."""
+    q = select(Bid).where(Bid.listing_id == li.id)
+    if li.status == "SOLD":
+        q = q.where((Bid.status.in_(["ACTIVE", "ACCEPTED"])) | ((Bid.status == "REJECTED") & (Bid.reason == CLOSED_REASON)))
+    else:
+        q = q.where(Bid.status == "ACTIVE")
+    return db.execute(q.order_by(Bid.price.desc(), Bid.id.asc())).scalars().all()
+
+
 def order_book(db: Session, li: Listing, reveal_buyers: bool) -> dict:
-    """Live order book: active bids per delivery term (best first) plus a time series for the chart."""
-    active = db.execute(select(Bid).where(Bid.listing_id == li.id, Bid.status == "ACTIVE")
-                        .order_by(Bid.price.desc(), Bid.id.asc())).scalars().all()
+    """Order book: bids per delivery term (best first) plus a time series for the chart."""
+    active = board_bids(db, li)
     book = {t: [bid_dict(b, hide_buyer=not reveal_buyers) for b in active if b.term == t] for t in TERMS}
     hist = db.execute(select(Bid).where(Bid.listing_id == li.id).order_by(Bid.created_at.asc(), Bid.id.asc())).scalars().all()
     series = [{"t": b.created_at.isoformat(), "price": b.price, "term": b.term, "status": b.status} for b in hist]

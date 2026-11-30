@@ -9,25 +9,16 @@ fs.mkdirSync(OUT, { recursive: true });
 async function shot(p: Page, name: string) { await p.waitForLoadState("networkidle"); await p.waitForTimeout(600); await p.screenshot({ path: `${OUT}/${name}.png` }); }
 
 test("capture screens", async ({ browser }) => {
-  await resetDb();
+  // rich demo dataset (6 farmers, 7 buyers, 36 lots, 30 days of history): every screen is populated
+  const ctx0 = await (await import("@playwright/test")).request.newContext();
+  await ctx0.post("http://localhost:8000/api/dev/reset?mode=demo", { timeout: 120_000 }); await ctx0.dispose();
   const o = await apiAs("", "/auth/otp/request", { phone: "9000000001" });
   const ft = (await apiAs("", "/auth/otp/verify", { phone: "9000000001", code: o.json.demo_code })).json.token;
   const b = { b1: await loginToken("buyer1@agriconnect.demo"), b2: await loginToken("buyer2@agriconnect.demo"), b3: await loginToken("buyer3@agriconnect.demo") };
-  const mk = async (crop: string, qty: number, exp: number, min: number) => (await apiAs(ft, "/listings", { crop, quantity_kg: qty, quality: "A", expected_price: exp, min_price: min, publish: true, duration_minutes: 600, description: "Fresh, graded, crates of 20 kg" })).json.id;
-  // a completed sale (points confirmed, wallet used), a pending one, and a live lot with competing bids
-  const l1 = await mk("Tomato", 1000, 2500, 1800);
-  await apiAs(b.b1, `/listings/${l1}/bids`, { term: "PICKUP", price: 2000, quantity_kg: 1000 });
-  const w = await apiAs(b.b2, `/listings/${l1}/bids`, { term: "PICKUP", price: 2200, quantity_kg: 1000 });
-  const t1 = (await apiAs(ft, `/bids/${w.json.id}/accept`, {})).json.transaction_id;
-  const ti = await apiAs(b.b2, "/wallet/topup", { amount: 50000 }); await apiAs(b.b2, `/wallet/sandbox/pay/${ti.json.intent_id}`, {});
-  await apiAs(b.b2, `/transactions/${t1}/pay`, {}); await apiAs(ft, `/transactions/${t1}/dispatch`, {}); await apiAs(b.b2, `/transactions/${t1}/complete`, { as_described: true });
-  const l2 = await mk("Onion", 2000, 1700, 1200);
-  const w2 = await apiAs(b.b1, `/listings/${l2}/bids`, { term: "PICKUP", price: 1500, quantity_kg: 2000 }); await apiAs(ft, `/bids/${w2.json.id}/accept`, {});
-  const live = await mk("Tomato", 800, 2600, 1900);
-  await apiAs(b.b1, `/listings/${live}/bids`, { term: "PICKUP", price: 2250, quantity_kg: 800 });
-  await apiAs(b.b3, `/listings/${live}/bids`, { term: "DELIVER", price: 2400, quantity_kg: 800 });
-  await apiAs(b.b2, `/listings/${live}/bids`, { term: "PICKUP", price: 2300, quantity_kg: 800 });
-  await apiAs(b.b2, `/listings/${live}/chat`, { text: "Can you keep 200 kg for pickup on Friday?" });
+  const mine = (await apiAs(ft, "/listings?mine=true")).json as any[];
+  const live = mine.find((l) => l.status === "LIVE").id;
+  const sold = mine.find((l) => l.status === "SOLD").id;
+  const t1 = ((await apiAs(ft, "/transactions")).json as any[]).find((t) => t.status === "COMPLETED").id;
 
   const view = { width: 1280, height: 800 };
   const open = async (token: string, lang = "en", vp = view) => { const s = await sessionFor(browser, token, lang); await s.page.setViewportSize(vp); return s.page; };
@@ -43,6 +34,7 @@ test("capture screens", async ({ browser }) => {
   await p.goto("/dashboard"); await shot(p, "03-farmer-dashboard");
   await p.goto("/listings/new"); await shot(p, "04-new-listing");
   await p.goto(`/listings/${live}`); await shot(p, "05-live-bidding-fairdeal");
+  await p.goto(`/listings/${sold}`); await shot(p, "05c-sold-lot-final-comparison");
   await p.evaluate(() => window.scrollTo(0, 900)); await p.waitForTimeout(400); await p.screenshot({ path: `${OUT}/05b-order-book-chart.png` });
   await p.goto(`/transactions/${t1}`); await shot(p, "06-transaction-completed");
   await p.goto("/rewards"); await shot(p, "07-rewards");

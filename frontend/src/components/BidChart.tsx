@@ -24,6 +24,9 @@ export function BidChart({ series, minPrice }: { series: P[]; minPrice?: number 
           scales: { y: { ticks: { callback: (v) => "₹" + Number(v).toLocaleString("en-IN") }, grid: { color: "#e4ddcb" }, suggestedMin: minPrice }, x: { grid: { display: false } } },
         }}
       />
+      <div className="sr-only"><table><caption>{t("Bid prices over time, by delivery term")}</caption>
+        <thead><tr><th scope="col">{t("Time")}</th><th scope="col">{t("Price")}</th><th scope="col">{t("Delivery term")}</th><th scope="col">{t("Status")}</th></tr></thead>
+        <tbody>{series.map((x, i) => <tr key={i}><td>{labels[i]}</td><td>{Number(x.price)}</td><td>{x.term}</td><td>{x.status}</td></tr>)}</tbody></table></div>
     </div>
   );
 }

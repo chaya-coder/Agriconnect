@@ -1,6 +1,6 @@
 # Demo script (about 8 minutes) — AgriConnect AI
 
-**Before you start (one command):** start the API with `ALLOW_DEV_RESET=1`, then `curl -X POST localhost:8000/api/dev/reset`. Open four browser profiles/windows: **Farmer**, **Buyer 1**, **Buyer 2/3** (can share one window by logging in/out), **Admin**.
+**Before you start (one command):** start the API with `ALLOW_DEV_RESET=1`, then `curl -X POST "localhost:8000/api/dev/reset?mode=demo"` — this loads the rich demo dataset, so every screen already has data. For step 1 use a brand-new mobile number (it starts empty on purpose); for everything else use the seeded farmer 9000000001 (OTP shown on screen). Open four browser profiles/windows: **Farmer**, **Buyer 1**, **Buyer 2/3** (can share one window by logging in/out), **Admin**.
 Accounts: farmer = a brand-new number (e.g. 9876500123); buyers `buyer1/2/3@agriconnect.demo`; admin `admin@agriconnect.demo`; password `Demo@1234`.
 Backup: `docs/evidence/` screenshots + the recorded video; local run needs no internet except Chrome's own speech recogniser.
 

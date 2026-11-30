@@ -129,3 +129,25 @@ test("CSV export and print view exist on the report page", async ({ browser }) =
   expect(dl.suggestedFilename()).toMatch(/agriconnect-farmer-transactions\.csv/);
   await s.ctx.close();
 });
+
+test("profile switcher: one-click sign-in for every role, credentials shown, header switching", async ({ browser }) => {
+  const ctx = await browser.newContext();
+  await ctx.addInitScript(() => localStorage.setItem("ac_lang", "en"));
+  const page = await ctx.newPage();
+  await page.goto("/login?role=buyer");
+  await expect(page.getByRole("heading", { name: "Demo accounts" })).toBeVisible();
+  await expect(page.getByText("Demo@1234").first()).toBeVisible();                       // credentials are visible and copyable
+  await expect(page.getByText("9000000001")).toBeVisible();
+  await page.getByRole("button", { name: /^Bengaluru Fresh Mart/ }).click();             // one click, no typing
+  await page.waitForURL(/\/buyer/);
+  await expect(page.getByRole("heading", { name: "Bengaluru Fresh Mart" })).toBeVisible();
+  for (const [name, url] of [["Platform Admin", /\/admin/], ["AgroTech Rep", /\/company/], ["Ravi Gowda", /\/dashboard/], ["Davangere Wholesale Traders", /\/buyer/]] as const) {
+    await page.getByRole("button", { name: "Switch profile" }).click();
+    await page.getByRole("dialog", { name: "Switch profile" }).getByRole("button", { name: new RegExp("^" + name) }).click();
+    await page.waitForURL(url);
+  }
+  await page.getByRole("button", { name: "Switch profile" }).click();
+  await page.getByRole("button", { name: "Credentials" }).click();
+  await expect(page.getByRole("dialog").getByText("buyer1@agriconnect.demo")).toBeVisible();
+  await ctx.close();
+});

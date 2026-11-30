@@ -8,6 +8,7 @@ import { useI18n } from "@/lib/i18n";
 import { LANGS, langByCode } from "@/lib/langs";
 import { api, WS, token, ago } from "@/lib/api";
 import { cx, useToast } from "./ui";
+import { ProfileSwitcher } from "./DemoSwitcher";
 
 export function Logo({ light }: { light?: boolean }) {
   return (
@@ -119,6 +120,7 @@ export function Shell({ children, bare }: { children: ReactNode; bare?: boolean 
                 </Link>))}
             </nav>)}
           <div className="ms-auto flex min-w-0 items-center gap-1.5 sm:gap-2">
+            <ProfileSwitcher />
             <LangMenu />
             {user && <Bell_ onNew={(m) => toast(m)} />}
             {user ? (

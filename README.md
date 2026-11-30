@@ -69,13 +69,20 @@ With Docker: `docker compose up --build` (see `docker-compose.yml`).
 
 ## Tests
 ```bash
-cd backend && pytest tests            # FairDeal, bidding ladders, accept/reject, wallet/refund, callbacks, concurrency, agent (50 tests)
+cd backend && pytest tests            # FairDeal, ladders, accept/reject, wallet/refund, callbacks, concurrency, agent, analytics (54 tests)
 cd frontend && npx playwright test    # end-to-end on real frontend + backend + PostgreSQL (needs API with ALLOW_DEV_RESET=1)
 ```
 Concurrency tests run on real PostgreSQL (50 simultaneous bids, double accept, duplicate payment callback).
 
-## API documentation
-FastAPI serves interactive docs at **http://localhost:8000/docs** (OpenAPI at `/openapi.json`). Environment variables: `.env.example`.
+## Optional local services (free, no API keys)
+- **Kannada speech output**: `tts/service.py` runs Meta's open MMS-TTS model on CPU (`uvicorn service:app --port 8001` in an environment with torch + transformers). The backend proxies `/api/tts`; if it is not running the app says speech output is unavailable. Hindi and English use browser voices.
+- **Local LLM** (optional): set `OLLAMA_URL` to a local Ollama server to help the agent translate unrecognised phrases. The agent works without it.
+- **Translations**: `scripts/translate_nllb.py` machine-translates the UI with Meta's NLLB-200 model; `scripts/apply_overrides.py` applies hand-corrected strings; `scripts/extract_strings.py` rebuilds the string list.
+- **Reports**: dashboards and `/reports` show charts computed from live data (print / save as PDF, CSV export). `python scripts/make_report.py` builds `docs/TEST_REPORT.html` (evidence charts) from real test runs.
+
+## Documentation
+`docs/API.md` + `docs/openapi.json` (API) · `docs/explain/` (one page per core flow) · `docs/DEMO_SCRIPT.md` · `docs/QA.md` (judge questions) · `LANGUAGES.md` · `STATUS.md` (requirement matrix and test evidence) · `docs/TEST_REPORT.html` (charts).
+Interactive API docs: **http://localhost:8000/docs**. Environment variables: `.env.example`. Database migrations: `cd backend && alembic upgrade head`.
 
 ## Attribution
 - Frameworks: Next.js, React, Tailwind CSS, Chart.js, lucide-react, FastAPI, SQLAlchemy, scikit-learn, pandas, NumPy, Playwright, PostgreSQL.

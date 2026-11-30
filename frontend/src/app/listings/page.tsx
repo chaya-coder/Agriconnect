@@ -11,7 +11,7 @@ import { Countdown } from "@/components/Countdown";
 const ROOT = API.replace(/\/api$/, "");
 export default function Page() {
   const { t } = useI18n();
-  const [f, setF] = useState({ crop: "", state: "", min_qty: "", max_qty: "", quality: "", max_price: "", sort: "newest" });
+  const [f, setF] = useState({ crop: "", state: "", district: "", min_qty: "", max_qty: "", quality: "", max_price: "", sort: "newest" });
   const [data, setData] = useState<any[] | null>(null); const [err, setErr] = useState(""); const [open, setOpen] = useState(false);
   useEffect(() => {
     const q = new URLSearchParams(); Object.entries(f).forEach(([k, v]) => v && q.set(k, v));
@@ -31,7 +31,8 @@ export default function Page() {
           <Select aria-label={t("Sort")} className="w-auto" value={f.sort} onChange={set("sort")}><option value="newest">{t("Newest")}</option><option value="price_low">{t("Price: low to high")}</option><option value="price_high">{t("Price: high to low")}</option><option value="qty">{t("Largest quantity")}</option></Select>
           <button onClick={() => setOpen(!open)} aria-expanded={open} className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-line px-4 font-semibold hover:bg-paper-2"><SlidersHorizontal className="size-4" aria-hidden />{t("Filters")}</button>
         </div>
-        {open && <div className="mt-4 grid gap-3 border-t border-line pt-4 sm:grid-cols-4">
+        {open && <div className="mt-4 grid gap-3 border-t border-line pt-4 sm:grid-cols-5">
+          <Field label={t("District / town")} id="dt"><Input id="dt" value={f.district} onChange={set("district")} placeholder="Shivamogga" /></Field>
           <Field label={t("Min quantity (kg)")} id="a"><Input id="a" inputMode="numeric" value={f.min_qty} onChange={set("min_qty")} /></Field>
           <Field label={t("Max quantity (kg)")} id="b"><Input id="b" inputMode="numeric" value={f.max_qty} onChange={set("max_qty")} /></Field>
           <Field label={t("Quality")} id="q"><Select id="q" value={f.quality} onChange={set("quality")}><option value="">{t("Any")}</option><option value="A">Grade A</option><option value="B">Grade B</option><option value="C">Grade C</option></Select></Field>

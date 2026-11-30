@@ -60,7 +60,7 @@ function Dash() {
               <div className="flex items-start justify-between gap-3"><div><p className="font-display text-2xl text-forest-900">{t(l.crop)}</p><p className="text-ink-2">{kg(l.quantity_kg)} · {l.district}</p></div><StatusBadge s={l.status} /></div>
               <div className="mt-4 flex items-end justify-between">
                 <div><p className="text-xs font-semibold uppercase tracking-wide text-ink-3">{l.highest_bid ? t("Highest bid") : t("Expected")}</p><p className="font-display text-3xl tabular-nums">{inr(l.highest_bid ?? l.expected_price)}<span className="text-base text-ink-3"> /qtl</span></p></div>
-                <div className="text-end text-sm text-ink-2"><p>{l.bidders} {t("buyers")}</p>{l.status === "LIVE" && l.ends_at && <p className="flex items-center justify-end gap-1 font-semibold text-amber-700"><Timer className="size-4" aria-hidden /><Countdown to={l.ends_at} /></p>}</div>
+                <div className="text-end text-sm text-ink-2"><p>{l.bidders} {l.bidders === 1 ? t("buyer") : t("buyers")}</p>{l.status === "LIVE" && l.ends_at && <p className="flex items-center justify-end gap-1 font-semibold text-amber-700"><Timer className="size-4" aria-hidden /><Countdown to={l.ends_at} /></p>}</div>
               </div>
               <p className="mt-3 flex items-center gap-1 text-sm font-semibold text-forest-700 opacity-0 transition group-hover:opacity-100">{t("Open bidding room")}<ArrowUpRight className="size-4" aria-hidden /></p>
             </Link></li>))}</ul>}

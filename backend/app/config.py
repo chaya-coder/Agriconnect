@@ -19,3 +19,8 @@ POINT_RULES = {  # defaults; admin can override through the settings table
     "respond": 2, "respond_daily_cap": 10, "accurate": 20,
     "sale_per_rupees": 100, "redeem_cap_pct": 20,
 }
+
+# Safety: never run production with the built-in development secrets.
+if os.getenv("APP_ENV") == "production":
+    if JWT_SECRET.startswith("dev-") or len(JWT_SECRET) < 32 or PAYMENT_SECRET.startswith("dev-") or len(PAYMENT_SECRET) < 32:
+        raise RuntimeError("Set JWT_SECRET and PAYMENT_SECRET to random strings of at least 32 characters when APP_ENV=production")

@@ -55,5 +55,18 @@
    "Cancel and refund #{n}?",
    "Top {term} bid: {p}. You must bid at least {m}."
   ]
+ },
+ "mni": {
+  "translated": 612,
+  "total": 619,
+  "rejected": [
+   "Suspend {n}?",
+   "Namaste, {name}",
+   "{n} points confirmed",
+   "Your {crop} lot has no active bids yet.",
+   "For {crop} at {market}, no model beat the simple baseline on past data, so I am showing the baseline: about ₹{f1} per quintal (last known price carried forward). Treat it as a rough guide only.",
+   "Forecast for {crop} at {market}: about ₹{f1} per quintal next week and ₹{f4} in 4 weeks (range ₹{lo4} to ₹{hi4}). On past data the model beat the simple baseline (MAE ₹{mm} vs ₹{nm}). This is a forecast, not a guarantee.",
+   "You have {a} points available and {p} pending. You earn points for your profile, listings, responding to bids, accurate descriptions and completed sales. 1 point is a ₹1 discount, up to 20 percent of an order. Points are loyalty credits, not cash."
+  ]
  }
 }

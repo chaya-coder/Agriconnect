@@ -100,7 +100,7 @@ function Bell_({ onNew }: { onNew: (t: string) => void }) {
 
 export function Shell({ children, bare }: { children: ReactNode; bare?: boolean }) {
   const { user, signOut } = useAuth();
-  const { t, lang, translated, reviewed, coverage } = useI18n();
+  const { t, lang, translated, reviewed, coverage, fallback } = useI18n();
   const path = usePathname();
   const router = useRouter();
   const { toast, node } = useToast();
@@ -131,9 +131,10 @@ export function Shell({ children, bare }: { children: ReactNode; bare?: boolean 
           </div>
         </div>
       </header>
-      {lang !== "en" && (!translated || !reviewed || coverage < 0.95) && (
+      {lang !== "en" && (!translated || !reviewed || coverage < 0.95 || fallback) && (
         <div role="status" className="border-b border-amber-500/30 bg-amber-50 px-4 py-2 text-center text-sm text-amber-700">
-          {!translated ? t("The interface is not yet translated into {l}; showing English. No free machine-translation model covers this language.", { l: langByCode(lang).name })
+          {fallback ? t("The interface is shown in Hindi as a fallback: no free translation model exists for {l}. It is not {l} text.", { l: langByCode(lang).name })
+            : !translated ? t("The interface is not yet translated into {l}; showing English. No free machine-translation model covers this language.", { l: langByCode(lang).name })
             : coverage < 0.95 ? t("Only {p}% of the interface is translated into {l}; the rest shows English. Machine-translated and not reviewed.", { p: Math.round(coverage * 100), l: langByCode(lang).name })
             : t("Machine-translated and not yet reviewed by a native speaker.")}
         </div>)}

@@ -6,10 +6,12 @@ import coverageMap from "../locales/_coverage.json";
 // Keys are the English source strings; locale files map English -> translation. Missing keys fall back to English.
 type Dict = Record<string, string>;
 const loaders: Record<string, () => Promise<{ default: Dict }>> = {};
-const load = (code: string) => (loaders[code] ??= () => import(`../locales/${code}.json`));
+// Languages with NO free machine-translation model show a clearly labelled Hindi fallback (they share the Devanagari script).
+export const FALLBACK: Record<string, string> = { brx: "hi", doi: "hi", kok: "hi" };
+const load = (code: string) => (loaders[code] ??= () => import(`../locales/${FALLBACK[code] ?? code}.json`));
 
-type Ctx = { lang: string; setLang: (c: string) => void; t: (s: string, vars?: Record<string, string | number>) => string; rtl: boolean; reviewed: boolean; translated: boolean; coverage: number };
-const I18n = createContext<Ctx>({ lang: "en", setLang: () => {}, t: (s) => s, rtl: false, reviewed: true, translated: true, coverage: 1 });
+type Ctx = { lang: string; setLang: (c: string) => void; t: (s: string, vars?: Record<string, string | number>) => string; rtl: boolean; reviewed: boolean; translated: boolean; coverage: number; fallback: string | null };
+const I18n = createContext<Ctx>({ lang: "en", setLang: () => {}, t: (s) => s, rtl: false, reviewed: true, translated: true, coverage: 1, fallback: null });
 
 export function I18nProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState("en");
@@ -34,7 +36,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     if (vars) for (const [k, v] of Object.entries(vars)) out = out.replaceAll(`{${k}}`, String(v));
     return out;
   }, [dict]);
-  const value = useMemo(() => ({ lang, setLang, t, rtl: !!langByCode(lang).rtl, reviewed: lang === "en", translated: lang === "en" || Object.keys(dict).length > 0, coverage: lang === "en" ? 1 : (coverageMap as Record<string, number>)[lang] ?? 0 }), [lang, setLang, t, dict]);
+  const value = useMemo(() => ({ lang, setLang, t, rtl: !!langByCode(lang).rtl, reviewed: lang === "en", translated: lang === "en" || Object.keys(dict).length > 0, coverage: lang === "en" ? 1 : (coverageMap as Record<string, number>)[FALLBACK[lang] ?? lang] ?? 0, fallback: FALLBACK[lang] ?? null }), [lang, setLang, t, dict]);
   return <I18n.Provider value={value}>{children}</I18n.Provider>;
 }
 

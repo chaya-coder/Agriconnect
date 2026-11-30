@@ -88,7 +88,7 @@ function Agent() {
       <div className="mt-3 flex flex-wrap gap-2">{chips.map((c) => <button key={c} onClick={() => send(c)} className="min-h-10 rounded-full border border-line bg-white px-3.5 text-sm font-semibold text-forest-800 hover:bg-forest-50">{c}</button>)}</div>
 
       <form onSubmit={(e) => { e.preventDefault(); send(text); }} className="sticky bottom-24 mt-4 flex items-center gap-2 rounded-[22px] border border-line bg-white p-2 shadow-lift md:bottom-4">
-        <button type="button" onClick={mic} aria-pressed={listening} aria-label={listening ? t("Stop listening") : t("Speak")} className={cx("grid size-14 shrink-0 place-items-center rounded-full transition", listening ? "bg-danger-600 text-white" : "bg-amber-500 text-forest-950 hover:bg-amber-600")}>
+        <button type="button" data-testid="mic" onClick={mic} aria-pressed={listening} aria-label={listening ? t("Stop listening") : t("Speak")} className={cx("grid size-14 shrink-0 place-items-center rounded-full transition", listening ? "bg-danger-600 text-white" : "bg-amber-500 text-forest-950 hover:bg-amber-600")}>
           {listening ? <MicOff className="size-6" aria-hidden /> : <Mic className="size-6" aria-hidden />}</button>
         <input value={text} onChange={(e) => setText(e.target.value)} lang={lang} placeholder={listening ? t("Listening…") : sttSupported() ? t("Type or tap the mic and speak") : t("Type your question")} aria-label={t("Message")} className="min-h-12 min-w-0 flex-1 bg-transparent px-2 text-base outline-none" maxLength={600} />
         <Button aria-label={t("Send")} disabled={!text.trim() || busy} icon={<Send className="size-5 rtl-flip" />} />

@@ -9,7 +9,8 @@ test.beforeAll(async () => {
 });
 
 async function farmerToken(phone: string) {
-  const o = await apiAs("", "/auth/otp/request", { phone });
+  let o = await apiAs("", "/auth/otp/request", { phone });
+  if (!o.json.demo_code) { await new Promise((r) => setTimeout(r, 21_000)); o = await apiAs("", "/auth/otp/request", { phone }); }   // resend cooldown
   return (await apiAs("", "/auth/otp/verify", { phone, code: o.json.demo_code })).json.token as string;
 }
 

@@ -51,9 +51,10 @@ test("keyboard: farmer can log in, reach and operate the bid screen without a mo
   await page.keyboard.type("9000000001");
   await page.keyboard.press("Enter");
   const code = (await page.getByTestId("demo-otp").textContent())!.trim();
-  await page.keyboard.type(code);                         // OTP field auto-focused? ensure by focusing
   await page.locator("#o").focus(); await page.keyboard.type(code); await page.keyboard.press("Enter");
   await page.waitForURL(/\/dashboard/);
+  await page.evaluate(() => localStorage.setItem("ac_lang", "en"));   // login applies the farmer's saved language (Kannada); keep selectors stable
+  await page.reload();
   // every interactive element shows a visible focus ring
   await page.keyboard.press("Tab"); await page.keyboard.press("Tab");
   const outline = await page.evaluate(() => getComputedStyle(document.activeElement!).outlineStyle);

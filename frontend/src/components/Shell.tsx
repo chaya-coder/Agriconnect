@@ -83,7 +83,7 @@ function Bell_({ onNew }: { onNew: (t: string) => void }) {
     <div className="relative" ref={ref}>
       <button onClick={() => { setOpen(!open); if (!open && unread) api("/notifications/read", { method: "POST", body: {} }).then(() => setTimeout(load, 1200)); }} aria-label={t("Notifications") + (unread ? ` (${unread})` : "")} className="relative grid size-11 place-items-center rounded-xl border border-line bg-white hover:bg-paper-2">
         <Bell className="size-5 text-forest-800" aria-hidden />
-        {unread > 0 && <span aria-hidden="true" className="absolute -top-1 -end-1 grid min-w-5 place-items-center rounded-full bg-amber-500 px-1 text-[11px] font-bold text-forest-950">{unread}</span>}
+        {unread > 0 && <span aria-hidden="true" data-count={unread} className="badge-count absolute -top-1 -end-1 grid min-w-5 place-items-center rounded-full bg-amber-500 px-1 text-[11px] font-bold text-forest-950" />}
       </button>
       {open && (
         <div className="rise absolute end-0 z-40 mt-2 max-h-[70vh] w-[min(22rem,90vw)] overflow-auto rounded-2xl border border-line bg-white p-1.5 shadow-lift">

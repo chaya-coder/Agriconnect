@@ -1,21 +1,21 @@
 {
  "kn": {
-  "translated": 618,
-  "total": 619,
+  "translated": 671,
+  "total": 672,
   "rejected": [
    "Your {crop} lot has no active bids yet."
   ]
  },
  "as": {
-  "translated": 618,
-  "total": 619,
+  "translated": 671,
+  "total": 672,
   "rejected": [
    "For {crop} at {market}, no model beat the simple baseline on past data, so I am showing the baseline: about ₹{f1} per quintal (last known price carried forward). Treat it as a rough guide only."
   ]
  },
  "bn": {
-  "translated": 612,
-  "total": 619,
+  "translated": 665,
+  "total": 672,
   "rejected": [
    "Pay within {t}",
    "Namaste, {name}",
@@ -27,38 +27,38 @@
   ]
  },
  "gu": {
-  "translated": 619,
-  "total": 619,
+  "translated": 672,
+  "total": 672,
   "rejected": []
  },
  "hi": {
-  "translated": 619,
-  "total": 619,
+  "translated": 672,
+  "total": 672,
   "rejected": []
  },
  "ks": {
-  "translated": 619,
-  "total": 619,
+  "translated": 672,
+  "total": 672,
   "rejected": []
  },
  "mai": {
-  "translated": 618,
-  "total": 619,
+  "translated": 671,
+  "total": 672,
   "rejected": [
    "I found no current offers for {crop}. You can browse the store for equipment, seeds and fertilizers."
   ]
  },
  "ml": {
-  "translated": 617,
-  "total": 619,
+  "translated": 670,
+  "total": 672,
   "rejected": [
    "Cancel and refund #{n}?",
    "Top {term} bid: {p}. You must bid at least {m}."
   ]
  },
  "mni": {
-  "translated": 612,
-  "total": 619,
+  "translated": 665,
+  "total": 672,
   "rejected": [
    "Suspend {n}?",
    "Namaste, {name}",
@@ -70,8 +70,8 @@
   ]
  },
  "mr": {
-  "translated": 613,
-  "total": 619,
+  "translated": 666,
+  "total": 672,
   "rejected": [
    "Suspend {n}?",
    "Namaste, {name}",
@@ -82,28 +82,36 @@
   ]
  },
  "ne": {
-  "translated": 619,
-  "total": 619,
+  "translated": 672,
+  "total": 672,
   "rejected": []
  },
  "or": {
-  "translated": 619,
-  "total": 619,
+  "translated": 672,
+  "total": 672,
   "rejected": []
  },
  "pa": {
-  "translated": 619,
-  "total": 619,
+  "translated": 672,
+  "total": 672,
   "rejected": []
  },
  "sa": {
-  "translated": 615,
-  "total": 619,
+  "translated": 667,
+  "total": 672,
   "rejected": [
    "Cancel and refund #{n}?",
    "There is not enough history for {crop} at {market} to forecast reliably.",
+   "The interface is not yet translated into {l}; showing English. No free machine-translation model covers this language.",
    "Here is your draft: {crop}, {qty} kg, expected ₹{price} per quintal, minimum ₹{minp} per quintal, grade {quality}. Please confirm on screen and I will publish it.",
    "Best bid for your {crop} lot: {buyer} at ₹{price} per quintal for {qty} kg ({term}). After transport and handling you keep about ₹{net} per quintal (₹{total} in total). {reversal}"
+  ]
+ },
+ "sd": {
+  "translated": 671,
+  "total": 672,
+  "rejected": [
+   "Namaste, {name}"
   ]
  }
 }

@@ -99,7 +99,7 @@ for (const viewport of [{ width: 1280, height: 800, name: "desktop" }, { width: 
     await winner.page.goto(`/transactions/${txnId}`);
     await winner.page.getByRole("button", { name: /Pay .* from wallet/ }).click();
     await expect(winner.page.getByText("Paid from wallet")).toBeVisible();
-    await expect(winner.page.getByText(/RCPT-/)).toBeVisible();
+    await expect(winner.page.getByText(/^RCPT-[0-9]/)).toBeVisible();
     await f.page.reload();
     await f.page.getByRole("button", { name: /Mark as dispatched/ }).click();
     await expect(f.page.getByText("Marked dispatched")).toBeVisible();

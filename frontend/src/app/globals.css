@@ -87,3 +87,6 @@ html:not([data-script="Latin"]) h1, html:not([data-script="Latin"]) h2, html:not
   main { padding: 0 !important; max-width: none !important; }
   .break-inside-avoid { break-inside: avoid; }
 }
+
+/* count drawn by CSS so it is not a text node (keeps the button's accessible name = its aria-label) */
+.badge-count::after { content: attr(data-count); }

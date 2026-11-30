@@ -161,7 +161,7 @@ def listing_dict(li: Listing, db: Session, viewer: User | None = None) -> dict:
          "quantity_kg": li.quantity_kg, "quality": li.quality, "quality_note": "Farmer-declared (not independently verified)",
          "harvest_date": li.harvest_date, "expected_price": li.expected_price, "state": li.state, "district": li.district,
          "lat": li.lat, "lon": li.lon, "images": li.images, "description": li.description, "status": li.status,
-         "ends_at": li.ends_at, "cancel_reason": li.cancel_reason, "highest_bid": top, "bidders": n, "created_at": li.created_at, "seq": li.event_seq}
+         "ends_at": li.ends_at, "cancel_reason": li.cancel_reason, "pool_id": li.pool_id, "highest_bid": top, "bidders": n, "created_at": li.created_at, "seq": li.event_seq}
     if viewer and (viewer.id == li.farmer_id or viewer.role == "admin"):
         d["min_price"] = li.min_price
     return d

@@ -217,6 +217,20 @@ def populate(db):
     for f, plan in plans.items():
         for crop, qty, status, days, tx, win in plan:
             listings.append(make_listing(f, crop, qty, status, days, txn_status=tx, winner=win, accurate=not (crop == "Cotton" and days == 8)))
+    # KrishiPool demo: one OPEN pool anyone nearby can join, and one pooled lot that is live (Ravi + Lakshmi, ~66 km apart)
+    lak = farmers[1]
+    db.add(m.Pool(crop="Rice", lead_id=lak.id, status="OPEN", lat=lak.lat, lon=lak.lon, created_at=ago(1.2)))
+    pb = m.Pool(crop="Tomato", lead_id=ravi.id, status="LISTED", lat=ravi.lat, lon=ravi.lon, created_at=ago(0.6))
+    db.add(pb); db.flush()
+    pl = make_listing(ravi, "Tomato", 1600, "LIVE", 0.4, nbids=3)
+    pl.pool_id, pl.quality = pb.id, "B"
+    pl.description = "KrishiPool: 2 nearby farmers pooled 1,600 kg (Tomato, lowest declared grade B). Proceeds are split by quantity and grade."
+    pb.listing_id = pl.id
+    po = db.scalars(select(m.Pool).where(m.Pool.crop == "Rice")).first()
+    db.add(m.PoolMember(pool_id=po.id, farmer_id=lak.id, quantity_kg=D(1000), quality="A", min_price=D(2200), joined_at=ago(1.2)))
+    db.add(m.PoolMember(pool_id=pb.id, farmer_id=ravi.id, quantity_kg=D(800), quality="A", min_price=pl.min_price - D(50), joined_at=ago(0.6)))
+    db.add(m.PoolMember(pool_id=pb.id, farmer_id=lak.id, quantity_kg=D(800), quality="B", min_price=pl.min_price, joined_at=ago(0.55)))
+    db.flush()
     # a shill-style pattern for TrustShield: one buyer repeatedly out-bids ITSELF on one farmer's lots and never wins (planted, labelled demo data)
     for li in [x for x in listings if x.farmer_id == farmers[3].id and x.status in ("SOLD", "LIVE")][:3]:
         top = (db.scalar(select(func.max(m.Bid.price)).where(m.Bid.listing_id == li.id)) if li.status == "LIVE" else li.min_price) or li.min_price

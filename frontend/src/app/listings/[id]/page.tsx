@@ -10,6 +10,7 @@ import { BidChart } from "@/components/BidChart";
 import { Chat } from "@/components/Chat";
 import { FairDeal } from "@/components/FairDeal";
 import { WaitWise } from "@/components/WaitWise";
+import { PoolStatement } from "@/components/PoolStatement";
 import { fmtDur, useRemaining } from "@/components/Countdown";
 import { Badge, Button, Card, Empty, ErrorState, Field, Input, Modal, Notice, Skeleton, StatusBadge, cx, useToast } from "@/components/ui";
 
@@ -115,6 +116,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
           {isFarmer && showBoard && <FairDeal listingId={lid} refreshKey={rk} editable={li.status === "LIVE" || li.status === "ENDED"} busyId={busyId} onAccept={(id, buyer) => setAccepting({ id, buyer })}
             onReject={(id) => { setBusyId(id); act(() => api(`/bids/${id}/reject`, { body: { reason: "" } }), t("Bid rejected — the buyer can bid again")); }} />}
 
+          {li.pool_id && isFarmer && <PoolStatement poolId={li.pool_id} status={li.status} />}
           {isFarmer && showBoard && (li.status === "LIVE" || li.status === "ENDED") && <WaitWise listingId={lid} refreshKey={rk} />}
 
           {book && showBoard && (

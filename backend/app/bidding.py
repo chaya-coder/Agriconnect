@@ -163,9 +163,20 @@ def accept_bid(db: Session, bid_id: int, farmer: User) -> Txn:
         o.status = "REJECTED"
         o.reason = "Listing sold to another bid"
         notify(db, o.buyer_id, "rejected", f"The {li.crop} listing was sold to another bid.", f"/listings/{li.id}")
-    pts = (amount // Decimal(setting(db, "sale_per_rupees")))
-    if pts > 0:
-        award(db, farmer.id, int(pts), "sale", f"txn:{txn.id}", status="PENDING", note=f"Sale of Rs {amount} (pending until completion)")
+    per = Decimal(setting(db, "sale_per_rupees"))
+    if li.pool_id:        # KrishiPool lot: every member earns sale points on their own share of the sale
+        from . import pools
+        from .models import Pool
+        for sh in pools.shares(db.get(Pool, li.pool_id), txn, li):
+            pts = sh["gross"] // per
+            if pts > 0:
+                award(db, sh["farmer_id"], int(pts), "sale", f"txn:{txn.id}", status="PENDING", note=f"Your share of a pooled sale: Rs {sh['gross']} (pending until completion)")
+            if sh["farmer_id"] != farmer.id:
+                notify(db, sh["farmer_id"], "pool_sold", f"Your pooled {li.crop} lot sold. Your share: Rs {sh['gross']} gross, Rs {sh['net']} after shared transport and handling (estimate).", f"/listings/{li.id}")
+    else:
+        pts = (amount // per)
+        if pts > 0:
+            award(db, farmer.id, int(pts), "sale", f"txn:{txn.id}", status="PENDING", note=f"Sale of Rs {amount} (pending until completion)")
     award_daily_capped(db, farmer.id, setting(db, "respond"), "respond", f"bid:{b.id}", setting(db, "respond_daily_cap"), note="Responded to a bid")
     notify(db, b.buyer_id, "accepted", f"Your bid on {li.crop} was accepted! Pay Rs {amount} within {config.PAY_WINDOW_HOURS} h.", f"/transactions/{txn.id}")
     queue_event(db, f"listing:{li.id}", {"type": "accepted", "seq": li.event_seq, "listing_id": li.id, "bid_id": b.id, "transaction_id": txn.id})

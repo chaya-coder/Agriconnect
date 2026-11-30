@@ -57,6 +57,7 @@ function NewListing() {
     <div className="mx-auto max-w-2xl">
       <PageTitle title={t("List your crop")} sub={t("Buyers will compete to give you the best price.")}
         action={<Link href="/agent?intent=list"><Button variant="soft" icon={<Mic className="size-5" />}>{t("Fill by voice")}</Button></Link>} />
+      <div className="mb-4"><Notice tone="info">{t("Small lot?")} <Link href="/pools" className="font-semibold underline">{t("Pool with nearby farmers")}</Link> {t("to sell one truckload and get a buyer's best price.")}</Notice></div>
       {!user?.profile_complete && <div className="mb-4"><Notice tone="warn">{t("Tip: complete your profile so your location is attached to the listing.")} <Link href="/profile" className="font-semibold underline">{t("Profile")}</Link></Notice></div>}
       <Card className="space-y-6">
         <div className="grid gap-4 sm:grid-cols-2">

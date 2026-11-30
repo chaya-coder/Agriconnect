@@ -51,8 +51,9 @@ function Dash() {
       </section>
 
       <section aria-labelledby="ml">
-        <div className="mb-4 flex items-center justify-between"><h2 id="ml" className="text-2xl text-forest-900">{t("My listings")}</h2>
-          <Link href="/listings/new"><Button icon={<PlusCircle className="size-5" />}>{t("List new crop")}</Button></Link></div>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2"><h2 id="ml" className="text-2xl text-forest-900">{t("My listings")}</h2>
+          <div className="flex flex-wrap gap-2"><Link href="/pools"><Button variant="ghost">{t("Pool with neighbours")}</Button></Link>
+          <Link href="/listings/new"><Button icon={<PlusCircle className="size-5" />}>{t("List new crop")}</Button></Link></div></div>
         {listings.loading ? <div className="space-y-3"><Skeleton className="h-24" /><Skeleton className="h-24" /></div>
           : !listings.data?.length ? <Empty title={t("Nothing listed yet")} hint={t("List your first crop in under a minute — by voice or typing.")} icon={<Wheat className="size-6" />} action={<Link href="/listings/new"><Button size="lg">{t("List my first crop")}</Button></Link>} />
           : <ul className="grid gap-4 md:grid-cols-2">{listings.data.map((l) => (

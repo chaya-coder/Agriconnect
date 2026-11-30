@@ -64,6 +64,7 @@ class Listing(Base):
     lat: Mapped[float | None] = mapped_column(Numeric(9, 6))
     lon: Mapped[float | None] = mapped_column(Numeric(9, 6))
     images: Mapped[list] = mapped_column(JSON, default=list)
+    pool_id: Mapped[int | None] = mapped_column(ForeignKey("pools.id"), index=True)   # KrishiPool lot
     description: Mapped[str] = mapped_column(Text, default="")
     status: Mapped[str] = mapped_column(String(12), default="DRAFT", index=True)
     hidden: Mapped[bool] = mapped_column(Boolean, default=False)
@@ -261,3 +262,32 @@ class MarketPrice(Base):
     source: Mapped[str] = mapped_column(String(80))
     lat: Mapped[float | None] = mapped_column(Numeric(9, 6))
     lon: Mapped[float | None] = mapped_column(Numeric(9, 6))
+
+
+class Pool(Base):
+    """KrishiPool: nearby farmers pool lots of the same crop into one truckload lot (listed under the lead farmer)."""
+    __tablename__ = "pools"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    crop: Mapped[str] = mapped_column(String(60), index=True)
+    lead_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    status: Mapped[str] = mapped_column(String(12), default="OPEN")   # OPEN LISTED CANCELLED
+    lat: Mapped[float | None] = mapped_column(Numeric(9, 6))
+    lon: Mapped[float | None] = mapped_column(Numeric(9, 6))
+    harvest_date: Mapped[datetime | None] = mapped_column(TS)
+    listing_id: Mapped[int | None] = mapped_column(Integer)           # set when listed (the Listing points back via pool_id)
+    created_at: Mapped[datetime] = mapped_column(TS, default=now)
+    members: Mapped[list["PoolMember"]] = relationship(back_populates="pool", order_by="PoolMember.id")
+
+
+class PoolMember(Base):
+    __tablename__ = "pool_members"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    pool_id: Mapped[int] = mapped_column(ForeignKey("pools.id"), index=True)
+    farmer_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    quantity_kg: Mapped[Decimal] = mapped_column(Numeric(12, 2))
+    quality: Mapped[str] = mapped_column(String(1), default="B")
+    min_price: Mapped[Decimal] = mapped_column(Money)
+    joined_at: Mapped[datetime] = mapped_column(TS, default=now)
+    pool: Mapped[Pool] = relationship(back_populates="members")
+    farmer: Mapped[User] = relationship()
+    __table_args__ = (UniqueConstraint("pool_id", "farmer_id", name="uq_pool_member"), CheckConstraint("quantity_kg > 0", name="ck_pool_qty"))

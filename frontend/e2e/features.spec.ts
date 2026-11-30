@@ -86,3 +86,38 @@ test("TrustShield: admin risk queue explains the flagged buyer and reviews are a
   expect(found, "a lot with a flagged bid").toBeTruthy();
   await c2.close();
 });
+
+test("KrishiPool: join a nearby pool, truckload reached, the lead lists one lot, statement hidden from outsiders", async ({ browser }) => {
+  await (await request.newContext()).post(`${API}/dev/reset?mode=demo`, { timeout: 120_000 });
+  const rt = await farmerToken("9000000001");                                     // Ravi (Shivamogga)
+  const { ctx, page } = await sessionFor(browser, rt);
+  await page.goto("/pools");
+  await expect(page.getByRole("heading", { name: "Pools near you" })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText(/Tomato · lead Ravi/)).toBeVisible();               // his existing pooled lot, with a member table
+  await expect(page.getByText("Lakshmi Devi").first()).toBeVisible();
+  const rice = page.locator("div.rounded-3xl, div").filter({ hasText: /Rice · lead Lakshmi Devi/ }).last();
+  await page.getByRole("button", { name: "Join this pool" }).click();
+  await page.locator("#pq").fill("700"); await page.locator("#pm").fill("2250");
+  await page.getByRole("button", { name: "Confirm: join this pool" }).click();
+  await expect(page.getByText("You joined the pool")).toBeVisible();
+  await expect(page.getByText(/Truckload reached/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Leave pool" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Lock and list/ })).toHaveCount(0);       // Ravi is not the lead of the Rice pool, and his Tomato pool is already listed
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
+  void rice; await ctx.close();
+  // the lead (Lakshmi) lists it
+  const lt = await farmerToken("9000000002");
+  const { ctx: c2, page: p2 } = await sessionFor(browser, lt);
+  await p2.goto("/pools");
+  const lock = p2.getByRole("button", { name: /Lock and list/ });
+  await expect(lock).toBeEnabled({ timeout: 30_000 });
+  await lock.click();
+  await expect(p2.getByText("Pool listed as one lot")).toBeVisible();
+  await expect(p2.getByText("Live as one lot").first()).toBeVisible();
+  await c2.close();
+  // an outsider far away cannot see or join it
+  const far = await farmerToken("9000000005");                                    // Coimbatore
+  expect((await apiAs(far, "/pools")).json.nearby.length).toBe(0);
+  const bt = (await apiAs("", "/auth/login", { email: "buyer1@agriconnect.demo", password: "Demo@1234" })).json.token;
+  expect((await apiAs(bt, "/pools")).status).toBe(403);
+});

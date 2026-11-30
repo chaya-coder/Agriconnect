@@ -60,7 +60,7 @@ def complete(db: Session, txn_id: int, buyer: User, as_described: bool) -> Txn:
     t.status = "COMPLETED"
     t.completed_at = now()
     t.accurate_confirmed = as_described
-    db.execute(update(PointsEntry).where(PointsEntry.user_id == t.farmer_id, PointsEntry.kind == "sale",
+    db.execute(update(PointsEntry).where(PointsEntry.kind == "sale",
                                          PointsEntry.ref == f"txn:{t.id}", PointsEntry.status == "PENDING").values(status="CONFIRMED"))
     if as_described:
         award(db, t.farmer_id, setting(db, "accurate"), "accurate", f"txn:{t.id}", note="Buyer confirmed produce as described")
@@ -99,7 +99,7 @@ def expire(db: Session, t: Txn):
 
 
 def _void_pending_points(db: Session, t: Txn):
-    db.execute(update(PointsEntry).where(PointsEntry.user_id == t.farmer_id, PointsEntry.kind == "sale",
+    db.execute(update(PointsEntry).where(PointsEntry.kind == "sale",
                                          PointsEntry.ref == f"txn:{t.id}", PointsEntry.status == "PENDING").values(status="VOID"))
 
 

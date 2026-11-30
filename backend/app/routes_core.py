@@ -1,0 +1,490 @@
+"""Auth, profile, listings, search, bids, chat, notifications."""
+import hashlib
+import hmac
+import secrets
+from datetime import timedelta
+from decimal import Decimal
+
+from fastapi import APIRouter, Depends, HTTPException, Query, WebSocket, WebSocketDisconnect, Header
+from sqlalchemy import select, or_, func
+from sqlalchemy.orm import Session
+
+from . import config, bidding
+from .core import (current_user, require, require_verified_buyer, hash_password, check_password, make_token, user_from_token,
+                   notify, audit, award, setting, points_balance, hub, flush_events, wallet_balance, queue_event)
+from .db import get_db, SessionLocal
+from .fairdeal import BidInput, Assumptions, rank, haversine_km
+from .models import User, Otp, Listing, Bid, Txn, ChatMessage, Notification, now
+from .schemas import *
+
+router = APIRouter()
+
+
+def hash_code(phone: str, code: str) -> str:
+    return hashlib.sha256(f"{phone}:{code}:{config.JWT_SECRET}".encode()).hexdigest()
+
+
+def user_dict(u: User) -> dict:
+    return {"id": u.id, "role": u.role, "name": u.name, "phone": u.phone, "email": u.email, "language": u.language,
+            "state": u.state, "district": u.district, "lat": u.lat, "lon": u.lon, "crops": u.crops,
+            "farm_acres": u.farm_acres, "farming_details": u.farming_details, "profile_complete": u.profile_complete,
+            "verified": u.verified, "buyer_type": u.buyer_type, "company_name": u.company_name}
+
+
+# ---------------- auth ----------------
+@router.post("/auth/otp/request")
+def otp_request(body: OtpRequest, db: Session = Depends(get_db)):
+    recent = db.scalar(select(func.count(Otp.id)).where(Otp.phone == body.phone, Otp.expires_at > now() - timedelta(minutes=5)))
+    if recent and recent >= 5:
+        raise HTTPException(429, "Too many OTP requests. Try again later.")
+    code = f"{secrets.randbelow(900000) + 100000}"
+    db.add(Otp(phone=body.phone, code_hash=hash_code(body.phone, code), expires_at=now() + timedelta(minutes=5)))
+    db.commit()
+    # SIMULATED provider: no SMS is sent (free build). The code is returned so the demo can show it, clearly labelled.
+    return {"sent": True, "simulated": True, "demo_code": code,
+            "notice": "SIMULATED OTP - no SMS sent. In production an SMS provider would deliver this code."}
+
+
+@router.post("/auth/otp/verify")
+def otp_verify(body: OtpVerify, db: Session = Depends(get_db)):
+    otp = db.execute(select(Otp).where(Otp.phone == body.phone, Otp.used.is_(False), Otp.expires_at > now())
+                     .order_by(Otp.id.desc()).limit(1).with_for_update()).scalar_one_or_none()
+    if not otp:
+        raise HTTPException(400, "OTP expired or not requested")
+    if otp.attempts >= 5:
+        raise HTTPException(429, "Too many wrong attempts")
+    if not hmac.compare_digest(otp.code_hash, hash_code(body.phone, body.code)):
+        otp.attempts += 1
+        db.commit()
+        raise HTTPException(400, "Wrong OTP")
+    otp.used = True
+    u = db.execute(select(User).where(User.phone == body.phone)).scalar_one_or_none()
+    new = False
+    if not u:
+        u = User(role="farmer", phone=body.phone, name=body.name or "Farmer", language=body.language, verified=True)
+        db.add(u)
+        db.flush()
+        new = True
+    elif u.role != "farmer":
+        raise HTTPException(403, "This number belongs to a non-farmer account; use email login")
+    if u.suspended:
+        raise HTTPException(403, "Account suspended")
+    db.commit()
+    return {"token": make_token(u), "user": user_dict(u), "new": new, "registration_fee": 0}
+
+
+@router.post("/auth/buyer/register")
+def buyer_register(body: BuyerRegister, db: Session = Depends(get_db)):
+    if db.scalar(select(User.id).where(User.email == body.email.lower())):
+        raise HTTPException(409, "Email already registered")
+    role = "company" if body.buyer_type == "company" and body.company_name else "buyer"
+    u = User(role="buyer", email=body.email.lower(), password_hash=hash_password(body.password), name=body.name,
+             buyer_type=body.buyer_type, phone=body.phone, state=body.state, district=body.district,
+             language=body.language, company_name=body.company_name, verified=False)
+    db.add(u)
+    db.commit()
+    return {"token": make_token(u), "user": user_dict(u),
+            "notice": "Registered. An admin must verify your account before you can bid or chat."}
+
+
+@router.post("/auth/login")
+def login(body: Login, db: Session = Depends(get_db)):
+    u = db.execute(select(User).where(User.email == body.email.lower())).scalar_one_or_none()
+    if not u or not check_password(body.password, u.password_hash):
+        raise HTTPException(401, "Wrong email or password")
+    if u.suspended:
+        raise HTTPException(403, "Account suspended")
+    return {"token": make_token(u), "user": user_dict(u)}
+
+
+@router.get("/me")
+def me(u: User = Depends(current_user), db: Session = Depends(get_db)):
+    out = user_dict(u)
+    if u.role == "farmer":
+        out["points"] = points_balance(db, u.id)
+    if u.role == "buyer":
+        out["wallet_balance"] = wallet_balance(db, u.id)
+    return out
+
+
+@router.patch("/me")
+def update_me(body: ProfileUpdate, u: User = Depends(current_user), db: Session = Depends(get_db)):
+    u = db.get(User, u.id)
+    for k, v in body.model_dump(exclude_unset=True).items():
+        setattr(u, k, v)
+    awarded = 0
+    if u.role == "farmer" and not u.profile_complete and u.name and u.state and u.district and u.crops and u.farm_acres:
+        u.profile_complete = True
+        if award(db, u.id, setting(db, "profile"), "profile", "profile", note="Profile completed"):
+            awarded = setting(db, "profile")
+    db.commit()
+    return {"user": user_dict(u), "points_awarded": awarded}
+
+
+# ---------------- listings ----------------
+def listing_dict(li: Listing, db: Session, viewer: User | None = None) -> dict:
+    top = db.scalar(select(func.max(Bid.price)).where(Bid.listing_id == li.id, Bid.status == "ACTIVE"))
+    n = db.scalar(select(func.count(func.distinct(Bid.buyer_id))).where(Bid.listing_id == li.id, Bid.status != "VOIDED"))
+    d = {"id": li.id, "farmer_id": li.farmer_id, "farmer": li.farmer.name, "crop": li.crop, "variety": li.variety,
+         "quantity_kg": li.quantity_kg, "quality": li.quality, "quality_note": "Farmer-declared (not independently verified)",
+         "harvest_date": li.harvest_date, "expected_price": li.expected_price, "state": li.state, "district": li.district,
+         "lat": li.lat, "lon": li.lon, "images": li.images, "description": li.description, "status": li.status,
+         "ends_at": li.ends_at, "highest_bid": top, "bidders": n, "created_at": li.created_at, "seq": li.event_seq}
+    if viewer and (viewer.id == li.farmer_id or viewer.role == "admin"):
+        d["min_price"] = li.min_price
+    return d
+
+
+@router.post("/listings")
+async def create_listing(body: ListingIn, u: User = Depends(require("farmer")), db: Session = Depends(get_db)):
+    if body.min_price > body.expected_price:
+        raise HTTPException(422, "Minimum acceptable price cannot exceed the expected price")
+    f = db.get(User, u.id)
+    li = Listing(farmer_id=u.id, crop=body.crop.strip().title(), variety=body.variety, quantity_kg=body.quantity_kg,
+                 quality=body.quality, harvest_date=body.harvest_date, expected_price=body.expected_price,
+                 min_price=body.min_price, state=body.state or f.state, district=body.district or f.district,
+                 lat=body.lat if body.lat is not None else f.lat, lon=body.lon if body.lon is not None else f.lon,
+                 images=body.images[:6], description=body.description)
+    db.add(li)
+    db.flush()
+    if body.publish:
+        bidding.publish_listing(db, li, body.duration_minutes)
+    db.commit()
+    await flush_events(db)
+    return listing_dict(li, db, u)
+
+
+@router.post("/listings/{lid}/publish")
+async def publish(lid: int, duration_minutes: int = 60, u: User = Depends(require("farmer")), db: Session = Depends(get_db)):
+    li = bidding.lock_listing(db, lid)
+    if li.farmer_id != u.id:
+        raise HTTPException(403, "Not your listing")
+    bidding.publish_listing(db, li, duration_minutes)
+    db.commit()
+    return listing_dict(li, db, u)
+
+
+@router.post("/listings/{lid}/cancel")
+def cancel_listing(lid: int, u: User = Depends(require("farmer")), db: Session = Depends(get_db)):
+    li = bidding.lock_listing(db, lid)
+    if li.farmer_id != u.id:
+        raise HTTPException(403, "Not your listing")
+    if li.status not in ("DRAFT", "LIVE"):
+        raise HTTPException(409, f"Cannot cancel a {li.status} listing")
+    if db.scalar(select(func.count(Bid.id)).where(Bid.listing_id == li.id, Bid.status != "VOIDED")):
+        raise HTTPException(409, "Cannot cancel after bids exist; reject them or contact admin")
+    li.status = "CANCELLED"
+    li.cancel_reason = "Cancelled by farmer"
+    db.commit()
+    return listing_dict(li, db, u)
+
+
+@router.post("/listings/{lid}/relist")
+def relist(lid: int, u: User = Depends(require("farmer")), db: Session = Depends(get_db)):
+    """Leftover quantity (after a partial sale) or an unsold lot can be listed again as a new DRAFT."""
+    li = db.get(Listing, lid)
+    if not li or li.farmer_id != u.id:
+        raise HTTPException(404, "Listing not found")
+    if li.status not in ("SOLD", "UNSOLD", "ENDED"):
+        raise HTTPException(409, "Only finished listings can be relisted")
+    sold = db.scalar(select(func.coalesce(func.sum(Txn.quantity_kg), 0)).where(Txn.listing_id == li.id, Txn.status.notin_(["CANCELLED", "EXPIRED", "REFUNDED"]))) or 0
+    left = li.quantity_kg - sold
+    if left <= 0:
+        raise HTTPException(409, "Nothing left to relist")
+    n = Listing(farmer_id=u.id, crop=li.crop, variety=li.variety, quantity_kg=left, quality=li.quality, harvest_date=li.harvest_date,
+                expected_price=li.expected_price, min_price=li.min_price, state=li.state, district=li.district, lat=li.lat,
+                lon=li.lon, images=li.images, description=li.description, parent_listing_id=li.id)
+    db.add(n)
+    db.commit()
+    return listing_dict(n, db, u)
+
+
+@router.get("/listings")
+def search_listings(crop: str | None = None, state: str | None = None, district: str | None = None,
+                    min_qty: float | None = None, max_qty: float | None = None, quality: str | None = None,
+                    min_price: float | None = None, max_price: float | None = None, status: str = "LIVE",
+                    mine: bool = False, sort: str = "newest", limit: int = Query(50, le=200),
+                    db: Session = Depends(get_db), authorization: str = Header(default="")):
+    viewer = None
+    if authorization.lower().startswith("bearer "):
+        try:
+            viewer = user_from_token(db, authorization[7:])
+        except HTTPException:
+            viewer = None
+    q = select(Listing).where(Listing.hidden.is_(False))
+    if mine:
+        if not viewer or viewer.role != "farmer":
+            raise HTTPException(403, "Farmers only")
+        q = select(Listing).where(Listing.farmer_id == viewer.id)
+    elif status != "ALL":
+        q = q.where(Listing.status == status)
+    if crop:
+        q = q.where(func.lower(Listing.crop).like(f"%{crop.lower()}%"))
+    if state:
+        q = q.where(func.lower(Listing.state) == state.lower())
+    if district:
+        q = q.where(func.lower(Listing.district).like(f"%{district.lower()}%"))
+    if min_qty is not None:
+        q = q.where(Listing.quantity_kg >= min_qty)
+    if max_qty is not None:
+        q = q.where(Listing.quantity_kg <= max_qty)
+    if quality:
+        q = q.where(Listing.quality == quality.upper())
+    if min_price is not None:
+        q = q.where(Listing.expected_price >= min_price)
+    if max_price is not None:
+        q = q.where(Listing.expected_price <= max_price)
+    q = q.order_by({"price_low": Listing.expected_price.asc(), "price_high": Listing.expected_price.desc(),
+                    "qty": Listing.quantity_kg.desc()}.get(sort, Listing.id.desc())).limit(limit)
+    return [listing_dict(li, db, viewer) for li in db.execute(q).scalars()]
+
+
+@router.get("/listings/{lid}")
+def get_listing(lid: int, db: Session = Depends(get_db), authorization: str = Header(default="")):
+    viewer = None
+    if authorization.lower().startswith("bearer "):
+        viewer = user_from_token(db, authorization[7:])
+    li = db.get(Listing, lid)
+    if not li or (li.hidden and not (viewer and viewer.role == "admin")):
+        raise HTTPException(404, "Listing not found")
+    return listing_dict(li, db, viewer)
+
+
+@router.get("/listings/{lid}/book")
+def book(lid: int, db: Session = Depends(get_db), u: User = Depends(current_user)):
+    li = db.get(Listing, lid)
+    if not li or li.hidden:
+        raise HTTPException(404, "Listing not found")
+    reveal = u.id == li.farmer_id or u.role == "admin"
+    out = bidding.order_book(db, li, reveal_buyers=reveal)
+    # buyers see only their own identity; names of rivals are hidden (blind order book)
+    if u.role == "buyer":
+        for t in out["book"].values():
+            for b in t:
+                mine = db.get(Bid, b["id"]).buyer_id == u.id
+                b["mine"] = mine
+    return _clean(out)
+
+
+def _clean(o):
+    if isinstance(o, dict):
+        return {k: _clean(v) for k, v in o.items()}
+    if isinstance(o, list):
+        return [_clean(v) for v in o]
+    return o
+
+
+# ---------------- bids ----------------
+@router.post("/listings/{lid}/bids")
+async def place_bid(lid: int, body: BidIn, u: User = Depends(require_verified_buyer), db: Session = Depends(get_db)):
+    b = bidding.place_bid(db, lid, u, body.term, body.price, body.quantity_kg, body.note)
+    db.commit()
+    await flush_events(db)
+    return bidding.bid_dict(b)
+
+
+@router.get("/listings/{lid}/bids")
+def list_bids(lid: int, db: Session = Depends(get_db), u: User = Depends(current_user)):
+    li = db.get(Listing, lid)
+    if not li:
+        raise HTTPException(404, "Listing not found")
+    q = select(Bid).where(Bid.listing_id == lid).order_by(Bid.id.desc())
+    if u.id == li.farmer_id or u.role == "admin":
+        return [bidding.bid_dict(b) for b in db.execute(q).scalars()]
+    if u.role == "buyer":
+        return [bidding.bid_dict(b) for b in db.execute(q.where(Bid.buyer_id == u.id)).scalars()]
+    raise HTTPException(403, "Forbidden")
+
+
+@router.post("/bids/{bid_id}/reject")
+async def reject(bid_id: int, body: ReasonIn, u: User = Depends(require("farmer")), db: Session = Depends(get_db)):
+    b = bidding.reject_bid(db, bid_id, u, body.reason)
+    db.commit()
+    await flush_events(db)
+    return bidding.bid_dict(b)
+
+
+@router.post("/bids/{bid_id}/accept")
+async def accept(bid_id: int, u: User = Depends(require("farmer")), db: Session = Depends(get_db)):
+    t = bidding.accept_bid(db, bid_id, u)
+    db.commit()
+    await flush_events(db)
+    return {"transaction_id": t.id, "amount": t.amount, "status": t.status}
+
+
+@router.get("/listings/{lid}/fairdeal")
+def fairdeal(lid: int, transport_rate: Decimal | None = None, handling: Decimal | None = None, other: Decimal | None = None,
+             db: Session = Depends(get_db), u: User = Depends(require("farmer"))):
+    """Backend-calculated FairDeal ranking. Query params are what-if only; nothing is saved."""
+    li = db.get(Listing, lid)
+    if not li or li.farmer_id != u.id:
+        raise HTTPException(404, "Listing not found")
+    a = Assumptions()
+    if transport_rate is not None:
+        a.transport_rate_per_qtl_km = max(transport_rate, Decimal(0))
+    if handling is not None:
+        a.handling_per_qtl = max(handling, Decimal(0))
+    if other is not None:
+        a.other_costs = max(other, Decimal(0))
+    bids = db.execute(select(Bid).where(Bid.listing_id == lid, Bid.status == "ACTIVE")).scalars().all()
+    inputs = [BidInput(b.id, b.buyer.name, b.price, b.quantity_kg, b.term,
+                       haversine_km(li.lat, li.lon, b.buyer.lat, b.buyer.lon) if b.term == "DELIVER" else Decimal(0)) for b in bids]
+    out = rank(inputs, li.quantity_kg, a)
+    out["source"] = "Computed by AgriConnect backend from active bids"
+    out["computed_at"] = now()
+    out["label"] = "Estimate"
+    return out
+
+
+# ---------------- transactions (views + actions) ----------------
+def txn_dict(t: Txn) -> dict:
+    return {"id": t.id, "listing_id": t.listing_id, "crop": t.listing.crop, "farmer": t.farmer.name, "buyer": t.buyer.name,
+            "farmer_id": t.farmer_id, "buyer_id": t.buyer_id, "quantity_kg": t.quantity_kg, "price": t.price,
+            "amount": t.amount, "term": t.term, "status": t.status, "receipt_no": t.receipt_no, "expires_at": t.expires_at,
+            "created_at": t.created_at, "paid_at": t.paid_at, "completed_at": t.completed_at, "cancel_reason": t.cancel_reason}
+
+
+@router.get("/transactions")
+def my_transactions(u: User = Depends(current_user), db: Session = Depends(get_db)):
+    if u.role == "admin":
+        q = select(Txn)
+    elif u.role == "farmer":
+        q = select(Txn).where(Txn.farmer_id == u.id)
+    else:
+        q = select(Txn).where(Txn.buyer_id == u.id)
+    return [txn_dict(t) for t in db.execute(q.order_by(Txn.id.desc())).scalars()]
+
+
+@router.get("/transactions/{tid}")
+def get_txn(tid: int, u: User = Depends(current_user), db: Session = Depends(get_db)):
+    t = db.get(Txn, tid)
+    if not t or not (u.role == "admin" or u.id in (t.buyer_id, t.farmer_id)):
+        raise HTTPException(404, "Transaction not found")
+    return txn_dict(t)
+
+
+@router.post("/transactions/{tid}/pay")
+def pay_txn(tid: int, u: User = Depends(require("buyer")), db: Session = Depends(get_db)):
+    from . import transactions
+    t = transactions.pay(db, tid, u)
+    db.commit()
+    return txn_dict(t)
+
+
+@router.post("/transactions/{tid}/dispatch")
+def dispatch_txn(tid: int, u: User = Depends(require("farmer")), db: Session = Depends(get_db)):
+    from . import transactions
+    t = transactions.dispatch(db, tid, u)
+    db.commit()
+    return txn_dict(t)
+
+
+@router.post("/transactions/{tid}/complete")
+def complete_txn(tid: int, body: CompleteIn, u: User = Depends(require("buyer")), db: Session = Depends(get_db)):
+    from . import transactions
+    t = transactions.complete(db, tid, u, body.as_described)
+    db.commit()
+    return txn_dict(t)
+
+
+@router.post("/transactions/{tid}/cancel")
+def cancel_txn(tid: int, body: ReasonIn, u: User = Depends(current_user), db: Session = Depends(get_db)):
+    from . import transactions
+    t = transactions.cancel(db, tid, u, body.reason or "Cancelled")
+    db.commit()
+    return txn_dict(t)
+
+
+# ---------------- chat (per listing, farmer <-> verified buyer) ----------------
+@router.get("/listings/{lid}/chat")
+def get_chat(lid: int, buyer_id: int | None = None, u: User = Depends(current_user), db: Session = Depends(get_db)):
+    li = db.get(Listing, lid)
+    if not li:
+        raise HTTPException(404, "Listing not found")
+    if u.role == "buyer":
+        bid = u.id
+    elif u.id == li.farmer_id:
+        if not buyer_id:
+            raise HTTPException(422, "buyer_id required")
+        bid = buyer_id
+    else:
+        raise HTTPException(403, "Forbidden")
+    rows = db.execute(select(ChatMessage).where(ChatMessage.listing_id == lid, ChatMessage.buyer_id == bid).order_by(ChatMessage.id)).scalars()
+    return [{"id": m.id, "sender_id": m.sender_id, "text": m.text, "created_at": m.created_at, "buyer_id": m.buyer_id} for m in rows]
+
+
+@router.get("/listings/{lid}/chat/threads")
+def chat_threads(lid: int, u: User = Depends(require("farmer")), db: Session = Depends(get_db)):
+    li = db.get(Listing, lid)
+    if not li or li.farmer_id != u.id:
+        raise HTTPException(404, "Listing not found")
+    rows = db.execute(select(ChatMessage.buyer_id, func.count(ChatMessage.id)).where(ChatMessage.listing_id == lid).group_by(ChatMessage.buyer_id)).all()
+    return [{"buyer_id": b, "buyer": db.get(User, b).name, "messages": n} for b, n in rows]
+
+
+@router.post("/listings/{lid}/chat")
+async def send_chat(lid: int, body: ChatIn, u: User = Depends(current_user), db: Session = Depends(get_db)):
+    li = db.get(Listing, lid)
+    if not li or li.hidden:
+        raise HTTPException(404, "Listing not found")
+    if u.role == "buyer":
+        if not u.verified:
+            raise HTTPException(403, "Only verified buyers can chat")
+        bid = u.id
+    elif u.id == li.farmer_id:
+        buyer = db.get(User, body.buyer_id or 0)
+        if not buyer or buyer.role != "buyer" or not buyer.verified:
+            raise HTTPException(422, "Valid verified buyer_id required")
+        bid = buyer.id
+    else:
+        raise HTTPException(403, "Forbidden")
+    m = ChatMessage(listing_id=lid, buyer_id=bid, sender_id=u.id, text=body.text.strip())
+    db.add(m)
+    other = li.farmer_id if u.role == "buyer" else bid
+    notify(db, other, "chat", f"New message about {li.crop} from {u.name}", f"/listings/{lid}")
+    db.commit()
+    await flush_events(db)
+    return {"id": m.id, "text": m.text, "sender_id": u.id}
+
+
+# ---------------- notifications ----------------
+@router.get("/notifications")
+def notifications(u: User = Depends(current_user), db: Session = Depends(get_db)):
+    rows = db.execute(select(Notification).where(Notification.user_id == u.id).order_by(Notification.id.desc()).limit(50)).scalars()
+    return [{"id": n.id, "kind": n.kind, "text": n.text, "link": n.link, "read": n.read, "created_at": n.created_at} for n in rows]
+
+
+@router.post("/notifications/read")
+def mark_read(u: User = Depends(current_user), db: Session = Depends(get_db)):
+    db.query(Notification).filter(Notification.user_id == u.id, Notification.read.is_(False)).update({"read": True})
+    db.commit()
+    return {"ok": True}
+
+
+# ---------------- websocket (events carry seq; client refetches on reconnect) ----------------
+@router.websocket("/ws")
+async def ws_endpoint(ws: WebSocket, token: str, listing: int | None = None):
+    db = SessionLocal()
+    try:
+        try:
+            user = user_from_token(db, token)
+        except HTTPException:
+            await ws.close(code=4401)
+            return
+        await ws.accept()
+        rooms = [f"user:{user.id}"]
+        if listing:
+            rooms.append(f"listing:{listing}")
+        for r in rooms:
+            await hub.join(r, ws)
+        await ws.send_json({"type": "hello", "rooms": rooms})
+        try:
+            while True:
+                await ws.receive_text()
+        except WebSocketDisconnect:
+            pass
+        finally:
+            for r in rooms:
+                hub.leave(r, ws)
+    finally:
+        db.close()

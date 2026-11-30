@@ -45,7 +45,7 @@ def distance(p: Pool, u: User) -> Decimal:
 
 
 def create_pool(db: Session, farmer: User, crop: str, qty: Decimal, quality: str, min_price: Decimal, harvest_date=None) -> Pool:
-    f = db.get(User, farmer.id)
+    f = db.execute(select(User).where(User.id == farmer.id).with_for_update()).scalar_one()      # serialises two simultaneous pool creations by the same farmer
     if f.lat is None:
         raise HTTPException(422, "Set your farm location in your profile before starting a pool")
     if db.scalar(select(PoolMember.id).join(Pool).where(PoolMember.farmer_id == f.id, Pool.status == "OPEN", Pool.crop == crop.strip().title())):

@@ -21,10 +21,12 @@ def price_forecast(db: Session, crop: str, market: str) -> dict:
     rows = db.execute(select(MarketPrice).where(MarketPrice.crop == crop, MarketPrice.market == market).order_by(MarketPrice.date)).scalars().all()
     if not rows:
         return {"supported": False, "reason": "No price history for this crop and market."}
-    out = pricenet.cached_forecast((crop, market), [float(r.modal_price) for r in rows], [r.date.isocalendar().week for r in rows])
+    y, woy = [float(r.modal_price) for r in rows], [r.date.isocalendar().week for r in rows]
+    last_date, label = rows[-1].date, "Demo seed" if "synthetic" in rows[-1].source.lower() else "Historical (snapshot)"
+    db.rollback()                                   # give the connection back: training takes seconds and must not hold a pool slot
+    out = dict(pricenet.cached_forecast((crop, market), y, woy))
     if out.get("supported"):
-        out["last_date"] = rows[-1].date
-        out["data_label"] = "Demo seed" if "synthetic" in rows[-1].source.lower() else "Historical (snapshot)"
+        out["last_date"], out["data_label"] = last_date, label
     return out
 
 

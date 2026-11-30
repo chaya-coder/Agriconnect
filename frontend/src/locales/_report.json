@@ -1,21 +1,22 @@
 {
  "kn": {
-  "translated": 671,
-  "total": 672,
+  "translated": 828,
+  "total": 817,
   "rejected": [
-   "Your {crop} lot has no active bids yet."
+   "Your {crop} lot has no active bids yet.",
+   "On {n} real Agmarknet rice and wheat price series (2012–2016, weeks it had never seen) PriceNet beat the baseline on {w} of {n}; its range covered {c}% (target 80%). Simple models are often as good — we report that honestly."
   ]
  },
  "as": {
-  "translated": 671,
-  "total": 672,
+  "translated": 829,
+  "total": 817,
   "rejected": [
    "For {crop} at {market}, no model beat the simple baseline on past data, so I am showing the baseline: about ₹{f1} per quintal (last known price carried forward). Treat it as a rough guide only."
   ]
  },
  "bn": {
-  "translated": 665,
-  "total": 672,
+  "translated": 823,
+  "total": 817,
   "rejected": [
    "Pay within {t}",
    "Namaste, {name}",
@@ -27,23 +28,23 @@
   ]
  },
  "gu": {
-  "translated": 672,
-  "total": 672,
+  "translated": 830,
+  "total": 817,
   "rejected": []
  },
  "hi": {
-  "translated": 672,
-  "total": 672,
+  "translated": 830,
+  "total": 817,
   "rejected": []
  },
  "ks": {
-  "translated": 672,
-  "total": 672,
+  "translated": 830,
+  "total": 817,
   "rejected": []
  },
  "mai": {
-  "translated": 671,
-  "total": 672,
+  "translated": 829,
+  "total": 817,
   "rejected": [
    "I found no current offers for {crop}. You can browse the store for equipment, seeds and fertilizers."
   ]

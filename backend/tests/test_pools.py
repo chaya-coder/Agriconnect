@@ -175,3 +175,10 @@ def test_concurrent_list_creates_exactly_one_lot(client, trio):
     assert res.count(200) == 1
     with SessionLocal() as db:
         assert db.scalar(select(func.count()).select_from(Listing).where(Listing.pool_id == pid)) == 1
+
+
+def test_concurrent_pool_creation_by_one_farmer_makes_one_pool(client, trio):
+    (a, ta), _, _ = trio
+    with ThreadPoolExecutor(6) as ex:
+        res = list(ex.map(lambda _: client.post("/api/pools", json=body(), headers=H(ta)).status_code, range(6)))
+    assert res.count(200) == 1 and res.count(409) == 5

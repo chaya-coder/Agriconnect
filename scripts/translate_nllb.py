@@ -23,7 +23,7 @@ CODES = {"as": "asm_Beng", "bn": "ben_Beng", "gu": "guj_Gujr", "hi": "hin_Deva",
          "ml": "mal_Mlym", "mni": "mni_Beng", "mr": "mar_Deva", "ne": "npi_Deva", "or": "ory_Orya", "pa": "pan_Guru", "sa": "san_Deva",
          "sat": "sat_Olck", "sd": "snd_Arab", "ta": "tam_Taml", "te": "tel_Telu", "ur": "urd_Arab"}
 UNSUPPORTED = ["brx", "doi", "kok"]
-PROTECT = ["KrishiSathi", "AgriConnect", "FairDeal", "OTP", "kg", "qtl"]
+PROTECT = ["KrishiSathi", "AgriConnect", "FairDeal", "WaitWise", "PriceNet", "TrustShield", "KrishiPool", "OTP", "kg", "qtl"]
 PH = re.compile(r"\{[a-zA-Z_]+\}")
 
 

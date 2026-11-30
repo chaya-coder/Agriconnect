@@ -42,16 +42,29 @@ test("capture screens", async ({ browser }) => {
   await p.goto("/market"); await shot(p, "09-market-intelligence");
   await p.goto("/agent"); await p.getByLabel("Message").fill("Which bid is best?"); await p.getByRole("button", { name: "Send" }).click(); await p.waitForTimeout(1200); await shot(p, "10-agent");
   await p.goto("/reports"); await shot(p, "11-report");
+  // new features: WaitWise, PriceNet, KrishiPool (farmer Ravi)
+  let ww = live; for (const l of mine.filter((x) => ["LIVE", "ENDED"].includes(x.status))) { if ((await apiAs(ft, `/listings/${l.id}/waitwise`)).status === 200) { ww = l.id; break; } }
+  await p.goto(`/listings/${ww}`); await p.getByRole("heading", { name: "WaitWise" }).waitFor({ timeout: 120_000 });
+  await p.getByRole("heading", { name: "WaitWise" }).scrollIntoViewIfNeeded(); await p.waitForTimeout(500); await p.screenshot({ path: `${OUT}/20-waitwise.png` });
+  await p.goto("/market"); await p.getByText("How much each algorithm is trusted").waitFor({ timeout: 120_000 });
+  await p.getByRole("heading", { name: /PriceNet/ }).scrollIntoViewIfNeeded(); await p.waitForTimeout(500); await p.screenshot({ path: `${OUT}/21-pricenet.png` });
+  await p.goto("/pools"); await shot(p, "24-krishipool");
   // buyer
   p = await open(b.b2);
   await p.goto("/wallet"); await shot(p, "12-buyer-wallet");
   await p.goto(`/listings/${live}`); await shot(p, "13-buyer-bid-form");
   // admin + company
-  p = await open(await loginToken("admin@agriconnect.demo")); await p.goto("/admin"); await shot(p, "14-admin-overview");
+  const at = await loginToken("admin@agriconnect.demo");
+  p = await open(at); await p.goto("/admin"); await shot(p, "14-admin-overview");
+  await p.getByRole("tab", { name: "TrustShield" }).click(); await p.getByText("Swift Trade Hub").first().waitFor({ timeout: 60_000 }); await shot(p, "22-trustshield-admin");
+  { const o4 = await apiAs("", "/auth/otp/request", { phone: "9000000004" }); const f4 = (await apiAs("", "/auth/otp/verify", { phone: "9000000004", code: o4.json.demo_code })).json.token;
+    const lots4 = (await apiAs(f4, "/listings?mine=true")).json as any[];
+    for (const l of lots4) { const ig = (await apiAs(f4, `/listings/${l.id}/integrity`)).json; if (Object.values(ig.bids ?? {}).some((x: any) => x.level !== "LOW")) { p = await open(f4); await p.goto(`/listings/${l.id}`); await p.getByText("Check this bid").first().waitFor({ timeout: 60_000 }); await shot(p, "23-check-this-bid"); break; } } }
   p = await open(await loginToken("agrotech@agriconnect.demo")); await p.goto("/company"); await shot(p, "15-company");
   // languages: Kannada, Urdu (RTL), mobile 360
   p = await open(ft, "kn"); await p.goto("/dashboard"); await shot(p, "16-kannada-dashboard");
   p = await open(ft, "ur"); await p.goto("/dashboard"); await shot(p, "17-urdu-rtl-dashboard");
   p = await open(ft, "en", { width: 360, height: 740 }); await p.goto("/dashboard"); await shot(p, "18-mobile-360-dashboard");
   await p.goto(`/listings/${live}`); await shot(p, "19-mobile-360-bidding");
+  await p.goto("/pools"); await shot(p, "25-mobile-360-krishipool");
 });

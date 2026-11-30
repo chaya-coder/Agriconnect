@@ -4,7 +4,7 @@ Usage:  python translate_indictrans2.py [lang_code ...]     (default: all)
   restored afterwards. Any output whose placeholders do not match the source is REJECTED (left untranslated) and listed.
 - Output is resumable: frontend/src/locales/<code>.json is written after each batch.
 - Every file produced here is MACHINE-TRANSLATED and UNREVIEWED; the app labels it so.
-Model: ai4bharat/indictrans2-en-indic-dist-200M (MIT).  Toolkit: IndicTransToolkit."""
+Model: ai4bharat/indictrans2-en-indic-dist-200M (MIT).  Pre/post-processing: language tags only (IndicTransToolkit needs a C compiler on Windows, so it is not used)."""
 import json
 import re
 import sys
@@ -13,7 +13,6 @@ from pathlib import Path
 
 import torch
 from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
-from IndicTransToolkit.processor import IndicProcessor
 
 ROOT = Path(__file__).resolve().parent.parent
 LOC = ROOT / "frontend" / "src" / "locales"
@@ -47,7 +46,6 @@ def main():
     print("loading model on", DEVICE, flush=True)
     tok = AutoTokenizer.from_pretrained(MODEL, trust_remote_code=True)
     model = AutoModelForSeq2SeqLM.from_pretrained(MODEL, trust_remote_code=True, dtype=torch.float32).to(DEVICE).eval()
-    ip = IndicProcessor(inference=True)
     report = {}
     for code in langs:
         path = LOC / f"{code}.json"
@@ -57,12 +55,12 @@ def main():
         for i in range(0, len(todo), 16):
             batch = todo[i:i + 16]
             shielded = [shield(s) for s in batch]
-            pre = ip.preprocess_batch([s for s, _ in shielded], src_lang="eng_Latn", tgt_lang=CODES[code])
+            pre = [f"eng_Latn {CODES[code]} {s.strip()}" for s, _ in shielded]
             enc = tok(pre, truncation=True, padding="longest", return_tensors="pt", max_length=256).to(DEVICE)
             with torch.inference_mode():
                 out = model.generate(**enc, num_beams=3, num_return_sequences=1, max_length=256, use_cache=False)
             dec = tok.batch_decode(out, skip_special_tokens=True, clean_up_tokenization_spaces=True)
-            post = ip.postprocess_batch(dec, lang=CODES[code])
+            post = [d.strip() for d in dec]
             for s, (_, saved), tr in zip(batch, shielded, post):
                 tr = unshield(tr, saved)
                 if sorted(PH.findall(tr)) != sorted(PH.findall(s)) or not tr.strip():

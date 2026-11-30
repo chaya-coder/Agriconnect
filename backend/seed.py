@@ -14,9 +14,16 @@ from app.models import now
 PW = hash_password("Demo@1234")
 
 
-def run():
-    Base.metadata.drop_all(engine)
-    Base.metadata.create_all(engine)
+def run(inplace: bool = False):
+    """inplace=True truncates instead of dropping, so it is safe while the API server is running (used by the E2E reset)."""
+    if inplace:
+        from sqlalchemy import text
+        names = ", ".join(f'"{t.name}"' for t in Base.metadata.sorted_tables)
+        with engine.begin() as c:
+            c.execute(text(f"TRUNCATE {names} RESTART IDENTITY CASCADE"))
+    else:
+        Base.metadata.drop_all(engine)
+        Base.metadata.create_all(engine)
     with SessionLocal() as db:
         def user(**kw):
             u = m.User(**kw)

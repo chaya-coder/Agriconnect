@@ -53,6 +53,18 @@ app.include_router(agent_router, prefix="/api")
 app.mount("/uploads", StaticFiles(directory=UPLOAD_DIR), name="uploads")
 
 
+import os as _os
+if _os.getenv("ALLOW_DEV_RESET") == "1":  # never enabled in production; used by one-command demo reset and E2E tests
+    @app.post("/api/dev/reset")
+    def dev_reset():
+        import sys
+        from pathlib import Path
+        sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+        import seed
+        seed.run(inplace=True)
+        return {"reset": True}
+
+
 @app.get("/api/health")
 def health():
     return {"ok": True}

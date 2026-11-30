@@ -68,5 +68,42 @@
    "Forecast for {crop} at {market}: about ₹{f1} per quintal next week and ₹{f4} in 4 weeks (range ₹{lo4} to ₹{hi4}). On past data the model beat the simple baseline (MAE ₹{mm} vs ₹{nm}). This is a forecast, not a guarantee.",
    "You have {a} points available and {p} pending. You earn points for your profile, listings, responding to bids, accurate descriptions and completed sales. 1 point is a ₹1 discount, up to 20 percent of an order. Points are loyalty credits, not cash."
   ]
+ },
+ "mr": {
+  "translated": 613,
+  "total": 619,
+  "rejected": [
+   "Suspend {n}?",
+   "Namaste, {name}",
+   "I do not have data for {crop} yet.",
+   "Profile saved. You earned {n} points!",
+   "I found no current offers for {crop}. You can browse the store for equipment, seeds and fertilizers.",
+   "You are accepting the bid from {buyer}. This closes the listing, rejects all other bids and creates a transaction. It cannot be undone."
+  ]
+ },
+ "ne": {
+  "translated": 619,
+  "total": 619,
+  "rejected": []
+ },
+ "or": {
+  "translated": 619,
+  "total": 619,
+  "rejected": []
+ },
+ "pa": {
+  "translated": 619,
+  "total": 619,
+  "rejected": []
+ },
+ "sa": {
+  "translated": 615,
+  "total": 619,
+  "rejected": [
+   "Cancel and refund #{n}?",
+   "There is not enough history for {crop} at {market} to forecast reliably.",
+   "Here is your draft: {crop}, {qty} kg, expected ₹{price} per quintal, minimum ₹{minp} per quintal, grade {quality}. Please confirm on screen and I will publish it.",
+   "Best bid for your {crop} lot: {buyer} at ₹{price} per quintal for {qty} kg ({term}). After transport and handling you keep about ₹{net} per quintal (₹{total} in total). {reversal}"
+  ]
  }
 }

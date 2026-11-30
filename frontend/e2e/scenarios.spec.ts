@@ -82,8 +82,6 @@ test("E3 wallet: signed callback, duplicate ignored, low balance, pay, cancel+re
 
 test("E4 profile edit, search filters, farmer-buyer chat", async ({ browser }) => {
   const ft = await farmerToken("9000000077");   // a brand-new farmer with an empty profile
-  await listing(ft, { crop: "Onion", quantity_kg: 5000, expected_price: 1600, min_price: 1200, quality: "B" });
-  const tomato = await listing(ft);
   const f = await sessionFor(browser, ft);
   await f.page.goto("/profile");
   await f.page.locator("#nm").fill("Ravi Gowda");
@@ -94,6 +92,9 @@ test("E4 profile edit, search filters, farmer-buyer chat", async ({ browser }) =
   await f.page.waitForURL(/\/dashboard/);
   const me = (await apiAs(ft, "/me")).json;
   expect(me.district).toBe("Davangere"); expect(me.crops).toContain("Rice"); expect(me.profile_complete).toBe(true);
+  // listings made after the profile carry its location
+  await listing(ft, { crop: "Onion", quantity_kg: 5000, expected_price: 1600, min_price: 1200, quality: "B" });
+  const tomato = await listing(ft);
 
   const b1 = await loginToken("buyer1@agriconnect.demo");
   const s = await sessionFor(browser, b1);
@@ -107,6 +108,11 @@ test("E4 profile edit, search filters, farmer-buyer chat", async ({ browser }) =
   await s.page.locator("#a").fill("3000");                                   // min quantity 3000 kg -> only onion
   await expect(s.page.getByRole("heading", { name: "Tomato" })).toHaveCount(0);
   await expect(s.page.getByRole("heading", { name: "Onion" })).toBeVisible();
+  await s.page.locator("#a").fill("");
+  await s.page.locator("#dt").fill("Mysuru");                                // location filter: no lots there
+  await expect(s.page.getByText("No lots match")).toBeVisible();
+  await s.page.locator("#dt").fill("Davangere");                             // lots are in Davangere
+  await expect(s.page.getByRole("heading", { name: "Tomato" })).toBeVisible();
   // chat
   await s.page.goto(`/listings/${tomato}`);
   await s.page.getByLabel("Message").fill("Can you keep 200 kg for pickup on Friday?");

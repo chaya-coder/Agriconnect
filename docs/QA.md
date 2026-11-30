@@ -21,3 +21,11 @@
 **Business model?** Farmers stay free. Revenue ideas: small buyer-side transaction fee, company-sponsored offers and featured placement in the equipment store, premium analytics for wholesalers.
 
 **Can the team explain the code?** Yes — one-page explanations per core flow are in `docs/explain/`.
+
+**How does WaitWise decide?** It compares today's best FairDeal net with the expected net after waiting 3-28 days: forecast price (PriceNet) x (1 - spoilage and rain) - storage, with a range and the chance that waiting beats today. A farmer who needs cash gets a higher bar for waiting. It is an estimate with labelled assumptions, never a guarantee.
+
+**Is PriceNet really better than a simple forecast?** Only sometimes, and we show that. On real Agmarknet rice and wheat history it beat "price stays the same" on 6 of 8 series; Ridge alone was slightly better on average. When it does not win, the screen shows the baseline.
+
+**How does TrustShield avoid accusing honest buyers?** A flag needs repeated bids on the lot and a plain reason; the admin reviews and decides; the farmer only sees a "check this bid" hint. It is validated on a public labelled dataset (not on our own data) and we report that the supervised model alone scores slightly higher than the combination.
+
+**How is a pooled sale split?** By quantity x grade factor; transport and handling by quantity; amounts add up to the paisa. The pooled lot takes the lowest grade and the highest member minimum so nobody is undersold.

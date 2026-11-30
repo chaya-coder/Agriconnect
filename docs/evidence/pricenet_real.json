@@ -1,0 +1,259 @@
+{
+ "source": "Agmarknet public archive 2012-2016 (historical)",
+ "summary": {
+  "series": 8,
+  "ensemble_wins_vs_naive": 6,
+  "mean_mae": {
+   "ensemble": 34.27,
+   "naive": 34.72,
+   "persist": 34.72,
+   "ets": 34.27,
+   "ridge": 33.3,
+   "hgb": 36.78,
+   "chronos": 37.22
+  },
+  "mean_band_coverage": 0.697
+ },
+ "series": [
+  {
+   "crop": "Rice",
+   "market": "Bahraich",
+   "state": "Uttar Pradesh",
+   "weeks": 261,
+   "chronos": true,
+   "weights": {
+    "persist": 0.54024161491791,
+    "ets": 0.1,
+    "ridge": 0.11232820273936507,
+    "hgb": 0.13908468563429785,
+    "chronos": 0.10834549670842705
+   },
+   "beats_baseline": true,
+   "mae": {
+    "ensemble": 10.47,
+    "naive": 11.72,
+    "persist": 11.72,
+    "ets": 10.93,
+    "ridge": 11.15,
+    "hgb": 12.76,
+    "chronos": 18.84
+   },
+   "band_coverage": 0.547,
+   "origins": {
+    "weights": 19,
+    "calibration": 14,
+    "evaluation": 16
+   }
+  },
+  {
+   "crop": "Rice",
+   "market": "Bareilly",
+   "state": "Uttar Pradesh",
+   "weeks": 262,
+   "chronos": true,
+   "weights": {
+    "persist": 0.3141330185583183,
+    "ets": 0.3583842174147954,
+    "ridge": 0.1,
+    "hgb": 0.1274827640268863,
+    "chronos": 0.1
+   },
+   "beats_baseline": true,
+   "mae": {
+    "ensemble": 42.17,
+    "naive": 43.44,
+    "persist": 43.44,
+    "ets": 44.18,
+    "ridge": 39.91,
+    "hgb": 48.35,
+    "chronos": 46.15
+   },
+   "band_coverage": 0.625,
+   "origins": {
+    "weights": 19,
+    "calibration": 14,
+    "evaluation": 16
+   }
+  },
+  {
+   "crop": "Rice",
+   "market": "Champadanga",
+   "state": "West Bengal",
+   "weeks": 262,
+   "chronos": true,
+   "weights": {
+    "persist": 0.1,
+    "ets": 0.1,
+    "ridge": 0.1,
+    "hgb": 0.6,
+    "chronos": 0.1
+   },
+   "beats_baseline": false,
+   "mae": {
+    "ensemble": 46.22,
+    "naive": 37.5,
+    "persist": 37.5,
+    "ets": 37.38,
+    "ridge": 38.73,
+    "hgb": 51.67,
+    "chronos": 42.88
+   },
+   "band_coverage": 0.766,
+   "origins": {
+    "weights": 19,
+    "calibration": 14,
+    "evaluation": 16
+   }
+  },
+  {
+   "crop": "Rice",
+   "market": "Muradabad",
+   "state": "Uttar Pradesh",
+   "weeks": 262,
+   "chronos": true,
+   "weights": {
+    "persist": 0.10000000000000002,
+    "ets": 0.6000000000000001,
+    "ridge": 0.10000000000000002,
+    "hgb": 0.10000000000000002,
+    "chronos": 0.10000000000000002
+   },
+   "beats_baseline": true,
+   "mae": {
+    "ensemble": 23.57,
+    "naive": 27.07,
+    "persist": 27.07,
+    "ets": 26.16,
+    "ridge": 21.13,
+    "hgb": 25.09,
+    "chronos": 28.44
+   },
+   "band_coverage": 0.734,
+   "origins": {
+    "weights": 19,
+    "calibration": 14,
+    "evaluation": 16
+   }
+  },
+  {
+   "crop": "Wheat",
+   "market": "Bareilly",
+   "state": "Uttar Pradesh",
+   "weeks": 262,
+   "chronos": true,
+   "weights": {
+    "persist": 0.1,
+    "ets": 0.1,
+    "ridge": 0.6,
+    "hgb": 0.1,
+    "chronos": 0.1
+   },
+   "beats_baseline": true,
+   "mae": {
+    "ensemble": 40.34,
+    "naive": 41.64,
+    "persist": 41.64,
+    "ets": 41.57,
+    "ridge": 41.06,
+    "hgb": 39.42,
+    "chronos": 41.1
+   },
+   "band_coverage": 0.422,
+   "origins": {
+    "weights": 19,
+    "calibration": 14,
+    "evaluation": 16
+   }
+  },
+  {
+   "crop": "Wheat",
+   "market": "Basti",
+   "state": "Uttar Pradesh",
+   "weeks": 261,
+   "chronos": true,
+   "weights": {
+    "persist": 0.187106272710835,
+    "ets": 0.1,
+    "ridge": 0.43748781603408715,
+    "hgb": 0.1,
+    "chronos": 0.17540591125507787
+   },
+   "beats_baseline": true,
+   "mae": {
+    "ensemble": 17.48,
+    "naive": 21.72,
+    "persist": 21.72,
+    "ets": 21.45,
+    "ridge": 19.02,
+    "hgb": 22.38,
+    "chronos": 18.86
+   },
+   "band_coverage": 0.906,
+   "origins": {
+    "weights": 19,
+    "calibration": 14,
+    "evaluation": 16
+   }
+  },
+  {
+   "crop": "Wheat",
+   "market": "Deoli",
+   "state": "Rajasthan",
+   "weeks": 262,
+   "chronos": true,
+   "weights": {
+    "persist": 0.1,
+    "ets": 0.1,
+    "ridge": 0.35162647118355406,
+    "hgb": 0.1,
+    "chronos": 0.348373528816446
+   },
+   "beats_baseline": false,
+   "mae": {
+    "ensemble": 43.45,
+    "naive": 42.75,
+    "persist": 42.75,
+    "ets": 41.94,
+    "ridge": 45.82,
+    "hgb": 43.96,
+    "chronos": 44.7
+   },
+   "band_coverage": 0.75,
+   "origins": {
+    "weights": 19,
+    "calibration": 14,
+    "evaluation": 16
+   }
+  },
+  {
+   "crop": "Wheat",
+   "market": "Najafgarh",
+   "state": "NCT of Delhi",
+   "weeks": 261,
+   "chronos": true,
+   "weights": {
+    "persist": 0.1,
+    "ets": 0.1,
+    "ridge": 0.1,
+    "hgb": 0.27149816243173697,
+    "chronos": 0.428501837568263
+   },
+   "beats_baseline": true,
+   "mae": {
+    "ensemble": 50.5,
+    "naive": 51.88,
+    "persist": 51.88,
+    "ets": 50.59,
+    "ridge": 49.6,
+    "hgb": 50.64,
+    "chronos": 56.81
+   },
+   "band_coverage": 0.828,
+   "origins": {
+    "weights": 19,
+    "calibration": 14,
+    "evaluation": 16
+   }
+  }
+ ]
+}

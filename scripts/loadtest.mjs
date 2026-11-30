@@ -9,7 +9,7 @@ const autocannon = createRequire(path.resolve("package.json"))("autocannon");
 const API = "http://localhost:8000/api";
 const j = async (p, body, tok) => (await fetch(API + p, { method: body ? "POST" : "GET", headers: { "Content-Type": "application/json", ...(tok ? { Authorization: "Bearer " + tok } : {}) }, body: body ? JSON.stringify(body) : undefined })).json();
 
-await fetch(API + "/dev/reset", { method: "POST" });
+await fetch(API + "/dev/reset", { method: "POST", headers: { "X-AgriConnect-Dev": "1" } });
 const otp = await j("/auth/otp/request", { phone: "9000000001" });
 const farmer = (await j("/auth/otp/verify", { phone: "9000000001", code: otp.demo_code })).token;
 const listing = (await j("/listings", { crop: "Tomato", quantity_kg: 1000, quality: "A", expected_price: 2500, min_price: 1800, publish: true, duration_minutes: 600 }, farmer)).id;

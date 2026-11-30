@@ -4,7 +4,7 @@ Enabled only when the API is started with ALLOW_DEV_RESET=1 (never in production
 for a session token for the chosen demo account."""
 import os
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, Header, HTTPException
 from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -21,6 +21,14 @@ ORDER = {"farmer": 0, "buyer": 1, "company": 2, "admin": 3}
 def _enabled():
     if os.getenv("ALLOW_DEV_RESET") != "1":
         raise HTTPException(404, "Not found")
+
+
+def dev_action(x_agriconnect_dev: str = Header(default="")):
+    """State-changing demo actions need a custom header: a browser page on another origin cannot send it without a CORS preflight,
+    which the API refuses, so a malicious web page cannot reset the database or mint demo tokens (CSRF)."""
+    _enabled()
+    if x_agriconnect_dev != "1":
+        raise HTTPException(403, "Missing X-AgriConnect-Dev header")
 
 
 def _is_demo(u: User) -> bool:
@@ -54,8 +62,7 @@ class LoginAs(BaseModel):
 
 
 @router.post("/login-as")
-def login_as(body: LoginAs, db: Session = Depends(get_db)):
-    _enabled()
+def login_as(body: LoginAs, db: Session = Depends(get_db), _=Depends(dev_action)):
     u = db.get(User, body.user_id)
     if not u or not _is_demo(u):
         raise HTTPException(404, "Not a demo account")

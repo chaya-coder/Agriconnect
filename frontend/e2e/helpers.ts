@@ -5,7 +5,7 @@ export const PASSWORD = "Demo@1234";
 
 export async function resetDb() {
   const ctx = await request.newContext();
-  const r = await ctx.post(`${API}/dev/reset`, { timeout: 60_000 });   // reseeding ~5k market rows can take >10s on a busy machine
+  const r = await ctx.post(`${API}/dev/reset`, { timeout: 60_000, headers: { "X-AgriConnect-Dev": "1" } });   // reseeding ~5k market rows can take >10s on a busy machine
   expect(r.ok(), "dev reset (start backend with ALLOW_DEV_RESET=1)").toBeTruthy();
   await ctx.dispose();
 }

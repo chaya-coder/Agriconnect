@@ -2,13 +2,17 @@
 issues an HMAC-signed callback to our own verifier. Nothing real is charged."""
 import hashlib
 import hmac
+import os
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from . import config
+
+SANDBOX_DAILY_LIMIT = Decimal(200_000)
 from .core import require, wallet_post, wallet_balance, notify, new_receipt
 from .db import get_db
 from .models import User, WalletEntry, PaymentIntent
@@ -38,6 +42,11 @@ def wallet(u: User = Depends(require("buyer")), db: Session = Depends(get_db)):
 
 @router.post("/topup")
 def create_topup(body: TopupIn, u: User = Depends(require("buyer")), db: Session = Depends(get_db)):
+    db.execute(select(User.id).where(User.id == u.id).with_for_update())               # serialise: the daily limit below cannot be raced
+    since = datetime.now(timezone.utc) - timedelta(hours=24)
+    today = db.scalar(select(func.coalesce(func.sum(PaymentIntent.amount), 0)).where(PaymentIntent.user_id == u.id, PaymentIntent.created_at >= since)) or 0
+    if Decimal(today) + body.amount > SANDBOX_DAILY_LIMIT:
+        raise HTTPException(422, f"Sandbox limit: at most Rs {SANDBOX_DAILY_LIMIT:,.0f} of test funds per 24 hours (no real money is involved).")
     pi = PaymentIntent(user_id=u.id, amount=body.amount)
     db.add(pi)
     db.commit()
@@ -74,7 +83,10 @@ def callback(body: CallbackIn, db: Session = Depends(get_db)):
 
 @router.post("/sandbox/pay/{intent_id}")
 def sandbox_pay(intent_id: int, succeed: bool = True, u: User = Depends(require("buyer")), db: Session = Depends(get_db)):
-    """Built-in simulator standing in for a gateway: signs and delivers the callback to our own verifier."""
+    """Built-in simulator standing in for a gateway: signs and delivers the callback to our own verifier.
+    Set SANDBOX_PAYMENTS=0 when a real gateway is connected: this endpoint then disappears."""
+    if os.getenv("SANDBOX_PAYMENTS", "1") == "0":
+        raise HTTPException(404, "Not found")
     pi = db.get(PaymentIntent, intent_id)
     if not pi or pi.user_id != u.id:
         raise HTTPException(404, "Payment not found")

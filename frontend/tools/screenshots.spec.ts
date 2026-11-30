@@ -11,7 +11,7 @@ async function shot(p: Page, name: string) { await p.waitForLoadState("networkid
 test("capture screens", async ({ browser }) => {
   // rich demo dataset (6 farmers, 7 buyers, 36 lots, 30 days of history): every screen is populated
   const ctx0 = await (await import("@playwright/test")).request.newContext();
-  await ctx0.post("http://localhost:8000/api/dev/reset?mode=demo", { timeout: 120_000 }); await ctx0.dispose();
+  await ctx0.post("http://localhost:8000/api/dev/reset?mode=demo", { timeout: 120_000, headers: { "X-AgriConnect-Dev": "1" } }); await ctx0.dispose();
   const o = await apiAs("", "/auth/otp/request", { phone: "9000000001" });
   const ft = (await apiAs("", "/auth/otp/verify", { phone: "9000000001", code: o.json.demo_code })).json.token;
   const b = { b1: await loginToken("buyer1@agriconnect.demo"), b2: await loginToken("buyer2@agriconnect.demo"), b3: await loginToken("buyer3@agriconnect.demo") };

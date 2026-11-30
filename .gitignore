@@ -11,3 +11,5 @@ e2e-report/
 test-results/
 playwright-report/
 data/raw/
+backend/.dev_secrets.json
+.dev_secrets.json

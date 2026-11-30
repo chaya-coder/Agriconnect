@@ -9,6 +9,8 @@ Safety: the agent never publishes/bids/accepts/redeems/pays on its own. Actions 
 the user must confirm on screen. Listing text and chat messages are untrusted data and are never treated as instructions.
 """
 import hashlib
+import math
+import secrets
 import hmac
 import json
 import os
@@ -134,6 +136,11 @@ def detect_intent(text: str) -> str:
 
 
 def extract_numbers(text: str) -> dict:
+    out = _extract_numbers(text)
+    return {k: v for k, v in out.items() if not isinstance(v, float) or (math.isfinite(v) and 0 < v <= 10_000_000)}     # absurd or non-finite numbers are ignored, never passed on
+
+
+def _extract_numbers(text: str) -> dict:
     """Quantity in kg, prices per quintal. Units are normalised; unknown quantity units default to kg."""
     out: dict = {}
     for m in re.finditer(r"(\d[\d,]*\.?\d*)\s*" + UNIT_TON, text, re.I):
@@ -178,8 +185,8 @@ def ollama_to_english(text: str, lang: str) -> str | None:
 
 # ------------------------------- action proposals (signed, user must confirm) -------------------------------
 def sign_action(user_id: int, action: dict) -> str:
-    body = json.dumps({"u": user_id, "a": action, "exp": (now() + timedelta(minutes=15)).timestamp()}, sort_keys=True, default=str)
-    sig = hmac.new(config.JWT_SECRET.encode(), body.encode(), hashlib.sha256).hexdigest()
+    body = json.dumps({"u": user_id, "a": action, "n": secrets.token_hex(8), "exp": (now() + timedelta(minutes=15)).timestamp()}, sort_keys=True, default=str)
+    sig = hmac.new(config.derive("agent").encode(), body.encode(), hashlib.sha256).hexdigest()
     import base64
     return base64.urlsafe_b64encode(body.encode()).decode() + "." + sig
 
@@ -189,12 +196,12 @@ def verify_action(user_id: int, token: str) -> dict | None:
     try:
         b64, sig = token.split(".")
         body = base64.urlsafe_b64decode(b64.encode()).decode()
-        if not hmac.compare_digest(hmac.new(config.JWT_SECRET.encode(), body.encode(), hashlib.sha256).hexdigest(), sig):
+        if not hmac.compare_digest(hmac.new(config.derive("agent").encode(), body.encode(), hashlib.sha256).hexdigest(), sig):
             return None
         d = json.loads(body)
         if d["u"] != user_id or d["exp"] < now().timestamp():
             return None
-        return d["a"]
+        return {**d["a"], "_nonce": d["n"]}                  # the nonce makes a confirmation single-use (see routes_agent.confirm)
     except Exception:
         return None
 
@@ -310,8 +317,14 @@ def tool_draft(user: User, ctx_draft: dict, crop: str | None, nums: dict):
     if float(d["min_price"]) > float(d["expected_price"]):
         d.pop("min_price", None)
         return "draft_bad_min", {}, {"draft": d, "tool": "draft_listing"}
-    action = {"type": "create_listing", "payload": {"crop": d["crop"], "quantity_kg": d["quantity_kg"], "expected_price": d["expected_price"],
-                                                     "min_price": d["min_price"], "quality": d.get("quality", "B")}}
+    from pydantic import ValidationError
+    from .schemas import ListingIn
+    try:                                  # the draft comes partly from the client: validate it exactly like the listing form does
+        v = ListingIn(crop=str(d["crop"]), quantity_kg=d["quantity_kg"], expected_price=d["expected_price"], min_price=d["min_price"], quality=str(d.get("quality", "B")), publish=False)
+    except (ValidationError, ValueError, TypeError, ArithmeticError):
+        return "draft_ask", {"missing": "valid values (crop name, quantity 1 kg or more, prices, quality A, B or C)"}, {"draft": {}, "tool": "draft_listing"}
+    action = {"type": "create_listing", "payload": {"crop": v.crop.strip().title(), "quantity_kg": float(v.quantity_kg), "expected_price": float(v.expected_price),
+                                                     "min_price": float(v.min_price), "quality": v.quality}}
     return "draft_ready", {"crop": d["crop"], "qty": f"{d['quantity_kg']:,.0f}", "price": f"{d['expected_price']:,.0f}", "minp": f"{d['min_price']:,.0f}", "quality": d.get("quality", "B")}, \
         {"draft": d, "tool": "draft_listing", "action": action, "action_token": sign_action(user.id, action)}
 

@@ -4,7 +4,7 @@ import { API, apiAs, sessionFor } from "./helpers";
 // PriceNet + WaitWise (and later TrustShield / KrishiPool) in the browser, on the rich demo data.
 test.beforeAll(async () => {
   const ctx = await request.newContext();
-  expect((await ctx.post(`${API}/dev/reset?mode=demo`, { timeout: 120_000 })).ok()).toBeTruthy();
+  expect((await ctx.post(`${API}/dev/reset?mode=demo`, { timeout: 120_000, headers: { "X-AgriConnect-Dev": "1" } })).ok()).toBeTruthy();
   await ctx.dispose();
 });
 
@@ -88,7 +88,7 @@ test("TrustShield: admin risk queue explains the flagged buyer and reviews are a
 });
 
 test("KrishiPool: join a nearby pool, truckload reached, the lead lists one lot, statement hidden from outsiders", async ({ browser }) => {
-  await (await request.newContext()).post(`${API}/dev/reset?mode=demo`, { timeout: 120_000 });
+  await (await request.newContext()).post(`${API}/dev/reset?mode=demo`, { timeout: 120_000, headers: { "X-AgriConnect-Dev": "1" } });
   const rt = await farmerToken("9000000001");                                     // Ravi (Shivamogga)
   const { ctx, page } = await sessionFor(browser, rt);
   await page.goto("/pools");

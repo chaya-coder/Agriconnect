@@ -86,6 +86,14 @@ def integrity(lid: int, db: Session = Depends(get_db), u: User = Depends(require
     return {"bids": out, "label": LABEL}
 
 
+def _related(db: Session, a: User, b: User) -> bool:
+    farmer, buyer = (a, b) if a.role == "farmer" else (b, a)
+    if farmer.role != "farmer" or buyer.role != "buyer":
+        return False
+    return bool(db.scalar(select(Bid.id).join(Listing, Listing.id == Bid.listing_id).where(Listing.farmer_id == farmer.id, Bid.buyer_id == buyer.id).limit(1))
+                or db.scalar(select(Txn.id).where(Txn.farmer_id == farmer.id, Txn.buyer_id == buyer.id).limit(1)))
+
+
 def trust_for(db: Session, t: User) -> dict:
     uid = t.id
     if t.role == "buyer":
@@ -103,5 +111,8 @@ def trust_for(db: Session, t: User) -> dict:
 def trust(uid: int, db: Session = Depends(get_db), u: User = Depends(current_user)):
     t = db.get(User, uid)
     if not t or t.role not in ("buyer", "farmer"):
+        raise HTTPException(404, "User not found")
+    # a trust score is visible to its owner, admins and counterparties only (people who have bid on / sold to each other), so ids cannot be enumerated
+    if not (u.id == uid or u.role == "admin" or _related(db, u, t)):
         raise HTTPException(404, "User not found")
     return trust_for(db, t)

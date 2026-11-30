@@ -7,7 +7,7 @@ from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from . import config
-from .core import wallet_post, notify, award, new_receipt, audit, setting
+from .core import wallet_post, notify, award, new_receipt, audit, setting, capped_pair_points
 from .models import Txn, Listing, PointsEntry, User, now
 
 
@@ -62,7 +62,7 @@ def complete(db: Session, txn_id: int, buyer: User, as_described: bool) -> Txn:
     t.accurate_confirmed = as_described
     db.execute(update(PointsEntry).where(PointsEntry.kind == "sale",
                                          PointsEntry.ref == f"txn:{t.id}", PointsEntry.status == "PENDING").values(status="CONFIRMED"))
-    if as_described:
+    if as_described and capped_pair_points(db, t.farmer_id, t.buyer_id, int(setting(db, "accurate")), "accurate") > 0:
         award(db, t.farmer_id, setting(db, "accurate"), "accurate", f"txn:{t.id}", note="Buyer confirmed produce as described")
     notify(db, t.farmer_id, "completed", f"Transaction #{t.id} completed. Your points are confirmed.", f"/transactions/{t.id}")
     return t

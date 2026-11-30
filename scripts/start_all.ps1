@@ -9,7 +9,8 @@ if (-not (Get-NetTCPConnection -LocalPort 5433 -State Listen -ErrorAction Silent
   & "$root\.tools\pgsql\bin\pg_ctl.exe" -D "$root\.tools\pgdata" -l "$root\.tools\pg.log" start | Out-Null; Start-Sleep 4
 }
 foreach ($p in 8000, 3000, 8001, 8002) { Stop-Port $p }
-$env:ALLOW_DEV_RESET = "1"
+$env:ALLOW_DEV_RESET = "1"      # DEMO MODE: dev reset / profile switcher (header-protected) and on-screen simulated OTP
+$env:OTP_SHOW_CODE = "1"
 $py = "$root\.venv\Scripts\python.exe"
 Start-Svc "$root\backend" "$py -m uvicorn app.main:app --port 8000" "api"
 Start-Svc "$root\frontend" "npx next start -p 3000" "web"

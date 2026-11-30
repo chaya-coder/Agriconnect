@@ -9,7 +9,7 @@ from decimal import Decimal
 
 import jwt
 from fastapi import Depends, HTTPException, Header, WebSocket
-from sqlalchemy import select, func
+from sqlalchemy import String, select, func
 from sqlalchemy.orm import Session
 
 from . import config
@@ -42,7 +42,11 @@ def user_from_token(db: Session, token: str) -> User:
         data = jwt.decode(token, config.JWT_SECRET, algorithms=["HS256"])
     except jwt.PyJWTError:
         raise HTTPException(401, "Invalid or expired token")
-    u = db.get(User, int(data["sub"]))
+    try:
+        uid = int(data["sub"])
+    except (KeyError, TypeError, ValueError):
+        raise HTTPException(401, "Invalid or expired token")
+    u = db.get(User, uid) if 0 < uid < 2_147_483_647 else None
     if not u:
         raise HTTPException(401, "Unknown user")
     if u.suspended:
@@ -171,8 +175,8 @@ def award(db: Session, user_id: int, points: int, kind: str, ref: str, status: s
     """Idempotent through unique (user, kind, ref). Returns True if newly awarded."""
     from sqlalchemy.dialects.postgresql import insert
     stmt = insert(PointsEntry).values(user_id=user_id, points=points, kind=kind, ref=ref, status=status,
-                                      note=note, created_at=now()).on_conflict_do_nothing(constraint="uq_points_once")
-    return db.execute(stmt).rowcount == 1
+                                      note=note, created_at=now()).on_conflict_do_nothing(constraint="uq_points_once").returning(PointsEntry.id)
+    return db.execute(stmt).first() is not None     # rowcount is -1 for ON CONFLICT inserts on this driver; RETURNING is exact
 
 
 def award_daily_capped(db: Session, user_id: int, points: int, kind: str, ref: str, cap: int, note: str = "") -> bool:
@@ -187,3 +191,41 @@ def award_daily_capped(db: Session, user_id: int, points: int, kind: str, ref: s
 
 def new_receipt(prefix: str = "RCPT") -> str:
     return f"{prefix}-{datetime.now().strftime('%y%m%d')}-{secrets.token_hex(3).upper()}"
+
+
+# ---------- tiny in-memory sliding-window rate limiter (per process; enough for one API instance, a shared store is needed for many) ----------
+import threading as _th
+import time as _time
+from collections import defaultdict as _dd, deque as _dq
+
+_hits: dict = _dd(_dq)
+_hits_lock = _th.Lock()
+
+
+def rate_limit(key: str, limit: int, window_s: int, message: str = "Too many requests. Please slow down."):
+    now_ = _time.monotonic()
+    with _hits_lock:
+        q = _hits[key]
+        while q and now_ - q[0] > window_s:
+            q.popleft()
+        if len(q) >= limit:
+            raise HTTPException(429, message, headers={"Retry-After": str(window_s)})
+        q.append(now_)
+        if len(_hits) > 50_000:                       # keep memory bounded
+            for k in [k for k, v in _hits.items() if not v][:10_000]:
+                _hits.pop(k, None)
+
+
+def client_ip(request) -> str:
+    return request.client.host if request.client else "unknown"
+
+
+def capped_pair_points(db: Session, farmer_id: int, buyer_id: int, pts: int, kind: str = "sale") -> int:
+    """Wash-trading guard: points a farmer earns from ONE buyer are capped per sale and per rolling 24 hours, so two cooperating accounts cannot farm points."""
+    from sqlalchemy import literal
+    from .models import Txn
+    since = now() - timedelta(hours=24)
+    used = db.scalar(select(func.coalesce(func.sum(PointsEntry.points), 0)).join(Txn, PointsEntry.ref == literal("txn:") + func.cast(Txn.id, String)).where(
+        PointsEntry.user_id == farmer_id, PointsEntry.kind == kind, PointsEntry.status != "VOID", PointsEntry.created_at >= since, Txn.buyer_id == buyer_id)) or 0
+    cap = config.SALE_POINTS_PAIR_DAILY_CAP if kind == "sale" else config.ACCURATE_PAIR_DAILY_MAX * int(setting(db, "accurate"))
+    return max(0, min(pts, config.SALE_POINTS_TXN_CAP if kind == "sale" else pts, cap - int(used)))

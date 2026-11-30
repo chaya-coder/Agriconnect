@@ -167,12 +167,23 @@ def evaluate_and_forecast(y: list[float], woy: list[int], use_chronos: bool = Tr
             "chronos_used": "chronos" in use, "n_weeks": int(n)}
 
 
+_compute = threading.Semaphore(2)          # at most two trainings at once: the endpoint cannot be used to saturate the CPU
+_key_locks: dict = {}
+
+
 def cached_forecast(key, y, woy, use_chronos=True):
     sig = (key, len(y), round(float(y[-1]), 2), use_chronos)
     with _lock:
         if sig in _cache:
             return _cache[sig]
-    out = evaluate_and_forecast(y, woy, use_chronos)
-    with _lock:
-        _cache[sig] = out
+        klock = _key_locks.setdefault(sig, threading.Lock())
+    with klock:                              # single flight: concurrent first requests for the same series train once
+        with _lock:
+            if sig in _cache:
+                return _cache[sig]
+        with _compute:
+            out = evaluate_and_forecast(y, woy, use_chronos)
+        with _lock:
+            _cache[sig] = out
+            _key_locks.pop(sig, None)
     return out

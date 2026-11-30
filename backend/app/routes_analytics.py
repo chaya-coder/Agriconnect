@@ -1,7 +1,7 @@
 """Chart-ready analytics for dashboards and printable reports. Every series is computed from real rows; nothing is invented.
 Each endpoint only returns the caller's own data (admin: platform-wide)."""
 from collections import defaultdict
-from datetime import timedelta
+from datetime import timedelta, timezone
 
 from fastapi import APIRouter, Depends
 from sqlalchemy import select, func
@@ -15,15 +15,22 @@ router = APIRouter(prefix="/analytics")
 LIVE_TXN = ("PENDING_PAYMENT", "PAID", "DISPATCHED", "COMPLETED")
 
 
+IST = timezone(timedelta(hours=5, minutes=30))     # every chart buckets by Indian calendar day (UTC vs the database's local zone split a day in two)
+
+
+def _day(d):
+    return d.astimezone(IST).date() if hasattr(d, "astimezone") and getattr(d, "tzinfo", None) else (d.date() if hasattr(d, "date") else d)
+
+
 def _days(n: int):
-    today = now().date()
+    today = now().astimezone(IST).date()
     return [(today - timedelta(days=i)) for i in range(n - 1, -1, -1)]
 
 
 def _per_day(rows, days):
     c = defaultdict(float)
     for d, v in rows:
-        c[d.date() if hasattr(d, "date") else d] += float(v)
+        c[_day(d)] += float(v)
     return [{"date": d.isoformat(), "value": round(c.get(d, 0), 2)} for d in days]
 
 
@@ -53,7 +60,7 @@ def farmer(u: User = Depends(require("farmer")), db: Session = Depends(get_db)):
     pts = db.execute(select(PointsEntry.created_at, PointsEntry.points).where(PointsEntry.user_id == u.id, PointsEntry.status != "VOID").order_by(PointsEntry.created_at)).all()
     cum, run, series = defaultdict(float), 0.0, []
     for d, p in pts:
-        cum[d.date()] += p
+        cum[_day(d)] += p
     for d in _days(30):
         run += cum.get(d, 0); series.append({"date": d.isoformat(), "value": run})
     gross = sum(float(t.amount) for t in txns)

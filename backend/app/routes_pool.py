@@ -12,22 +12,23 @@ from .core import flush_events, require
 from .db import get_db
 from .fairdeal import haversine_km
 from .models import Listing, Pool, PoolMember, Txn, User
+from .schemas import Price
 
 router = APIRouter()
 
 
 class PoolIn(BaseModel):
-    crop: str = Field(min_length=2, max_length=60)
-    quantity_kg: Decimal = Field(gt=0, le=1_000_000)
+    crop: str = Field(min_length=2, max_length=60, pattern=r"^[^<>&`{}]+$")
+    quantity_kg: Decimal = Field(ge=1, le=50_000, max_digits=12, decimal_places=2)      # one farmer's contribution to a truckload
     quality: str = Field(default="B", pattern="^[ABC]$")
-    min_price: Decimal = Field(gt=0)
+    min_price: Price
     harvest_date: datetime | None = None
 
 
 class JoinIn(BaseModel):
-    quantity_kg: Decimal = Field(gt=0, le=1_000_000)
+    quantity_kg: Decimal = Field(ge=1, le=50_000, max_digits=12, decimal_places=2)
     quality: str = Field(default="B", pattern="^[ABC]$")
-    min_price: Decimal = Field(gt=0)
+    min_price: Price
 
 
 def pool_dict(db: Session, p: Pool, viewer: User, detail: bool = True) -> dict:

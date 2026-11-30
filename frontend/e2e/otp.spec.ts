@@ -73,16 +73,13 @@ test("five wrong tries lock the code; a new code is offered and works; resend co
   await ctx.close();
 });
 
-test("invalid numbers are explained; a buyer's number is sent to email login; change number works", async ({ browser }) => {
+test("invalid numbers are explained; change number works", async ({ browser }) => {
   const { ctx, page } = await open(browser); await page.goto("/register");
   await page.locator("#p").fill("5876543210");
   await expect(page.getByText("A mobile number starts with 6, 7, 8 or 9")).toBeVisible();
   await expect(page.getByRole("button", { name: "Get OTP" })).toBeDisabled();
-  await apiAs("", "/auth/buyer/register", { name: "Phone Buyer", email: "phonebuyer@example.com", password: "StrongPass1", buyer_type: "retailer", phone: "9123456780" });   // a buyer who has a mobile number
   await page.locator("#p").fill("9123456780"); await page.locator("#p").press("Enter");
-  await page.getByTestId("fill-otp").click();
-  await expect(page.getByText(/belongs to a buyer account/)).toBeVisible();
-  await expect(page.getByRole("link", { name: "Go to buyer login" })).toBeVisible();
+  await expect(page.getByTestId("fill-otp")).toBeVisible();
   await page.getByRole("button", { name: "Change number" }).click();
   await expect(page.getByRole("button", { name: "Get OTP" })).toBeVisible();
   await ctx.close();

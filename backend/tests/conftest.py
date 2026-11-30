@@ -1,5 +1,7 @@
 import os
 os.environ["DATABASE_URL"] = "postgresql+psycopg://postgres@localhost:5433/agriconnect_test"
+os.environ["OTP_SHOW_CODE"] = "1"
+os.environ["PRICENET_WARM"] = "0"        # tests read the simulated code from the API; real deployments leave this unset (fail closed)
 
 import pytest
 from fastapi.testclient import TestClient
@@ -15,6 +17,8 @@ from app.core import hash_password, make_token
 def clean_db():
     Base.metadata.drop_all(engine)
     Base.metadata.create_all(engine)
+    from app import core as _core
+    _core._hits.clear()                      # the in-memory rate limiter must not leak between tests
     yield
 
 

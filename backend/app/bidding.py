@@ -7,7 +7,7 @@ from sqlalchemy import select, func
 from sqlalchemy.orm import Session
 
 from . import config
-from .core import (notify, audit, queue_event, award, award_daily_capped, setting, wallet_post, points_balance)
+from .core import (capped_pair_points, notify, audit, queue_event, award, award_daily_capped, setting, wallet_post, points_balance)
 from .models import Listing, Bid, Txn, User, now
 
 TERMS = ("PICKUP", "DELIVER")
@@ -67,8 +67,11 @@ def place_bid(db: Session, listing_id: int, buyer: User, term: str, price: Decim
     quantity_kg = Decimal(quantity_kg)
     if price < li.min_price:
         raise HTTPException(422, f"Bid must be at least the minimum acceptable price (Rs {li.min_price}/quintal)")
-    if quantity_kg <= 0 or quantity_kg > li.quantity_kg:
-        raise HTTPException(422, f"Quantity must be between 0 and {li.quantity_kg} kg")
+    min_qty = min(Decimal(10), li.quantity_kg)                         # no dust bids (a 0.01 kg bid cannot become a meaningful sale)
+    if quantity_kg < min_qty or quantity_kg > li.quantity_kg:
+        raise HTTPException(422, f"Quantity must be between {min_qty} and {li.quantity_kg} kg")
+    if price > max(li.expected_price * 10, Decimal(1000)):             # absurd prices are ladder-griefing, not bids
+        raise HTTPException(422, f"Bid is far above the expected price (Rs {li.expected_price}/quintal). Please check the amount.")
     top = top_active(db, li.id, term)
     if top and price < top.price + config.MIN_INCREMENT:
         raise HTTPException(409, f"Bid must beat the highest {term} bid (Rs {top.price}) by at least Rs {config.MIN_INCREMENT}. Minimum now: Rs {top.price + config.MIN_INCREMENT}")
@@ -98,7 +101,7 @@ def place_bid(db: Session, listing_id: int, buyer: User, term: str, price: Decim
         li.extensions += 1
         extended = True
     li.event_seq += 1
-    queue_event(db, f"listing:{li.id}", {"type": "bid", "seq": li.event_seq, "listing_id": li.id, "bid": _json(bid_dict(bid, hide_buyer=False)),
+    queue_event(db, f"listing:{li.id}", {"type": "bid", "seq": li.event_seq, "listing_id": li.id, "bid": _json(bid_dict(bid, hide_buyer=True)),
                                      "ends_at": li.ends_at.isoformat(), "extended": extended})
     return bid
 
@@ -168,13 +171,13 @@ def accept_bid(db: Session, bid_id: int, farmer: User) -> Txn:
         from . import pools
         from .models import Pool
         for sh in pools.shares(db.get(Pool, li.pool_id), txn, li):
-            pts = sh["gross"] // per
+            pts = capped_pair_points(db, sh["farmer_id"], b.buyer_id, int(sh["gross"] // per))
             if pts > 0:
                 award(db, sh["farmer_id"], int(pts), "sale", f"txn:{txn.id}", status="PENDING", note=f"Your share of a pooled sale: Rs {sh['gross']} (pending until completion)")
             if sh["farmer_id"] != farmer.id:
                 notify(db, sh["farmer_id"], "pool_sold", f"Your pooled {li.crop} lot sold. Your share: Rs {sh['gross']} gross, Rs {sh['net']} after shared transport and handling (estimate).", f"/listings/{li.id}")
     else:
-        pts = (amount // per)
+        pts = capped_pair_points(db, farmer.id, b.buyer_id, int(amount // per))
         if pts > 0:
             award(db, farmer.id, int(pts), "sale", f"txn:{txn.id}", status="PENDING", note=f"Sale of Rs {amount} (pending until completion)")
     award_daily_capped(db, farmer.id, setting(db, "respond"), "respond", f"bid:{b.id}", setting(db, "respond_daily_cap"), note="Responded to a bid")

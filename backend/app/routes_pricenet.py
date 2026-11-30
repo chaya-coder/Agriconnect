@@ -8,7 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from . import bidding, pricenet, waitwise
-from .core import current_user, require
+from .core import current_user, rate_limit, require
 from .db import get_db
 from .fairdeal import Assumptions, BidInput, haversine_km, rank
 from .models import Listing, MarketPrice, User
@@ -32,6 +32,7 @@ def price_forecast(db: Session, crop: str, market: str) -> dict:
 
 @router.get("/pricenet/forecast")
 def forecast(crop: str, market: str, db: Session = Depends(get_db), u: User = Depends(current_user)):
+    rate_limit(f"pricenet:{u.id}", 30, 60, "Too many forecast requests. Please wait a minute.")
     out = price_forecast(db, crop, market)
     out.update({"crop": crop, "market": market, "label": "Forecast",
                 "disclaimer": "Forecast range, not a guarantee. Based only on past prices; the screen shows the naive baseline when PriceNet does not beat it."})
@@ -65,3 +66,18 @@ def waitwise_advice(lid: int, urgency: float = 0.3, db: Session = Depends(get_db
         adv["forecast"] = {"weeks": fc["weeks"], "last_price": fc["last_price"], "shown": fc["shown"], "beats_baseline": fc["beats_baseline"],
                            "band_coverage": fc["metrics"]["band_coverage"], "chronos_used": fc["chronos_used"], "data_label": fc.get("data_label")}
     return adv
+
+
+def warm(markets=("Bengaluru", "Shivamogga")):
+    """Pre-compute forecasts for the common crop/market pairs in the background so the first user does not wait (runs once, low priority)."""
+    from .db import SessionLocal
+    db = SessionLocal()
+    try:
+        for crop in [r[0] for r in db.execute(select(MarketPrice.crop).distinct())]:
+            for m in markets:
+                try:
+                    price_forecast(db, crop, m)
+                except Exception:
+                    pass
+    finally:
+        db.close()

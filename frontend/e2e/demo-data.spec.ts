@@ -8,7 +8,7 @@ const EMPTY = /(No data yet|Nothing listed yet|No active bids yet|No messages ye
 
 test.beforeAll(async () => {
   const ctx = await request.newContext();
-  const r = await ctx.post(`${API}/dev/reset?mode=demo`, { timeout: 120_000 });
+  const r = await ctx.post(`${API}/dev/reset?mode=demo`, { timeout: 120_000, headers: { "X-AgriConnect-Dev": "1" } });
   expect(r.ok()).toBeTruthy();
   await ctx.dispose();
 });

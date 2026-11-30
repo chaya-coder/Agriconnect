@@ -6,13 +6,13 @@ import secrets
 from datetime import timedelta
 from decimal import Decimal
 
-from fastapi import APIRouter, Depends, HTTPException, Query, WebSocket, WebSocketDisconnect, Header
-from sqlalchemy import select, or_, func
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, WebSocket, WebSocketDisconnect, Header
+from sqlalchemy import select, or_, func, text
 from sqlalchemy.orm import Session
 
 from . import config, bidding
 from .core import (current_user, require, require_verified_buyer, hash_password, check_password, make_token, user_from_token,
-                   notify, audit, award, setting, points_balance, hub, flush_events, wallet_balance, queue_event)
+                   notify, audit, award, setting, points_balance, hub, flush_events, wallet_balance, queue_event, rate_limit, client_ip)
 from .db import get_db, SessionLocal
 from .fairdeal import BidInput, Assumptions, rank, haversine_km
 from .models import User, Otp, Listing, Bid, Txn, ChatMessage, Notification, now
@@ -22,7 +22,7 @@ router = APIRouter()
 
 
 def hash_code(phone: str, code: str) -> str:
-    return hashlib.sha256(f"{phone}:{code}:{config.JWT_SECRET}".encode()).hexdigest()
+    return hashlib.sha256(f"{phone}:{code}:{config.derive("otp")}".encode()).hexdigest()
 
 
 def user_dict(u: User) -> dict:
@@ -50,7 +50,9 @@ def _otp_error(status: int, code: str, message: str, **extra):
 
 
 @router.post("/auth/otp/request")
-def otp_request(body: OtpRequest, db: Session = Depends(get_db)):
+def otp_request(body: OtpRequest, request: Request, db: Session = Depends(get_db)):
+    rate_limit(f"otp-ip:{client_ip(request)}", 30, 600, "Too many code requests from this device. Try again later.")
+    db.execute(text("SELECT pg_advisory_xact_lock(hashtext(:k))"), {"k": f"otp:{body.phone}"})      # serialise per number: no two codes inside the cooldown
     t = now()
     recent = db.execute(select(Otp).where(Otp.phone == body.phone, Otp.expires_at > t - timedelta(seconds=OTP_TTL)).order_by(Otp.id.desc())).scalars().all()
     if recent:
@@ -67,7 +69,7 @@ def otp_request(body: OtpRequest, db: Session = Depends(get_db)):
     deliver_otp(body.phone, code)
     out = {"sent": True, "simulated": True, "expires_in": OTP_TTL, "resend_after": OTP_COOLDOWN, "phone": body.phone,
            "notice": "SIMULATED OTP - no SMS sent. In production an SMS provider would deliver this code."}
-    if os.getenv("OTP_SHOW_CODE", "1") != "0":
+    if os.getenv("OTP_SHOW_CODE") == "1":          # fail closed: the code is shown only when a demo environment opts in explicitly
         out["demo_code"] = code
     return out
 
@@ -97,6 +99,8 @@ def otp_verify(body: OtpVerify, db: Session = Depends(get_db)):
     otp.used = True
     new = False
     if not u:
+        if body.phone.startswith("90000000") and os.getenv("ALLOW_DEV_RESET") != "1":
+            _otp_error(422, "reserved", "This number range is reserved for demo accounts. Please use your own mobile number.")
         u = User(role="farmer", phone=body.phone, name=body.name.strip() or "Farmer", language=body.language, verified=True)
         db.add(u)
         db.flush()
@@ -111,7 +115,7 @@ def buyer_register(body: BuyerRegister, db: Session = Depends(get_db)):
         raise HTTPException(409, "Email already registered")
     role = "company" if body.buyer_type == "company" and body.company_name else "buyer"
     u = User(role="buyer", email=body.email.lower(), password_hash=hash_password(body.password), name=body.name,
-             buyer_type=body.buyer_type, phone=body.phone, state=body.state, district=body.district,
+             buyer_type=body.buyer_type, state=body.state, district=body.district,
              language=body.language, company_name=body.company_name, verified=False)
     db.add(u)
     db.commit()
@@ -119,10 +123,17 @@ def buyer_register(body: BuyerRegister, db: Session = Depends(get_db)):
             "notice": "Registered. An admin must verify your account before you can bid or chat."}
 
 
+_DUMMY_HASH = hash_password("not-a-real-password")
+
+
 @router.post("/auth/login")
-def login(body: Login, db: Session = Depends(get_db)):
-    u = db.execute(select(User).where(User.email == body.email.lower())).scalar_one_or_none()
-    if not u or not check_password(body.password, u.password_hash):
+def login(body: Login, request: Request, db: Session = Depends(get_db)):
+    email = body.email.strip().lower()
+    rate_limit(f"login-ip:{client_ip(request)}", 40, 300, "Too many sign-in attempts from this device. Try again in a few minutes.")
+    rate_limit(f"login-acct:{email}", 10, 900, "Too many sign-in attempts for this account. Try again in 15 minutes.")
+    u = db.execute(select(User).where(User.email == email)).scalar_one_or_none()
+    ok = check_password(body.password, u.password_hash if u else _DUMMY_HASH)         # always hash: response time must not reveal whether the account exists
+    if not u or not ok:
         raise HTTPException(401, "Wrong email or password")
     if u.suspended:
         raise HTTPException(403, "Account suspended")
@@ -142,7 +153,14 @@ def me(u: User = Depends(current_user), db: Session = Depends(get_db)):
 @router.patch("/me")
 def update_me(body: ProfileUpdate, u: User = Depends(current_user), db: Session = Depends(get_db)):
     u = db.get(User, u.id)
-    for k, v in body.model_dump(exclude_unset=True).items():
+    changes = body.model_dump(exclude_unset=True)
+    if ("lat" in changes or "lon" in changes) and u.role == "farmer":
+        # the farm location decides pool eligibility and transport estimates: no moving it while pooled, and not more than a few times a day
+        from .models import Pool, PoolMember
+        if db.scalar(select(PoolMember.id).join(Pool, Pool.id == PoolMember.pool_id).where(PoolMember.farmer_id == u.id, Pool.status.in_(["OPEN", "LISTED"])).limit(1)):
+            raise HTTPException(409, "You cannot change your farm location while you are in a pool")
+        rate_limit(f"loc:{u.id}", 5, 86400, "Your farm location was changed too often today")
+    for k, v in changes.items():
         setattr(u, k, v)
     awarded = 0
     if u.role == "farmer" and not u.profile_complete and u.name and u.state and u.district and u.crops and u.farm_acres:
@@ -157,10 +175,11 @@ def update_me(body: ProfileUpdate, u: User = Depends(current_user), db: Session 
 def listing_dict(li: Listing, db: Session, viewer: User | None = None) -> dict:
     top = db.scalar(select(func.max(Bid.price)).where(Bid.listing_id == li.id, Bid.status == "ACTIVE"))
     n = db.scalar(select(func.count(func.distinct(Bid.buyer_id))).where(Bid.listing_id == li.id, Bid.status != "VOIDED"))
+    owner_or_admin = bool(viewer and (viewer.id == li.farmer_id or viewer.role == "admin"))      # others see the farm location only to ~1 km
     d = {"id": li.id, "farmer_id": li.farmer_id, "farmer": li.farmer.name, "crop": li.crop, "variety": li.variety,
          "quantity_kg": li.quantity_kg, "quality": li.quality, "quality_note": "Farmer-declared (not independently verified)",
          "harvest_date": li.harvest_date, "expected_price": li.expected_price, "state": li.state, "district": li.district,
-         "lat": li.lat, "lon": li.lon, "images": li.images, "description": li.description, "status": li.status,
+         "lat": li.lat if owner_or_admin else (round(li.lat, 2) if li.lat is not None else None), "lon": li.lon if owner_or_admin else (round(li.lon, 2) if li.lon is not None else None), "images": li.images, "description": li.description, "status": li.status,
          "ends_at": li.ends_at, "cancel_reason": li.cancel_reason, "pool_id": li.pool_id, "highest_bid": top, "bidders": n, "created_at": li.created_at, "seq": li.event_seq}
     if viewer and (viewer.id == li.farmer_id or viewer.role == "admin"):
         d["min_price"] = li.min_price
@@ -235,7 +254,7 @@ def relist(lid: int, u: User = Depends(require("farmer")), db: Session = Depends
 def search_listings(crop: str | None = None, state: str | None = None, district: str | None = None,
                     min_qty: float | None = None, max_qty: float | None = None, quality: str | None = None,
                     min_price: float | None = None, max_price: float | None = None, status: str = "LIVE",
-                    mine: bool = False, sort: str = "newest", limit: int = Query(50, le=200),
+                    mine: bool = False, sort: str = "newest", limit: int = Query(50, ge=1, le=200),
                     db: Session = Depends(get_db), authorization: str = Header(default="")):
     viewer = None
     if authorization.lower().startswith("bearer "):
@@ -248,8 +267,9 @@ def search_listings(crop: str | None = None, state: str | None = None, district:
         if not viewer or viewer.role != "farmer":
             raise HTTPException(403, "Farmers only")
         q = select(Listing).where(Listing.farmer_id == viewer.id)
-    elif status != "ALL":
-        q = q.where(Listing.status == status)
+    else:
+        visible = ["LIVE"] if not viewer else (["DRAFT", "LIVE", "ENDED", "SOLD", "UNSOLD", "CANCELLED"] if viewer.role == "admin" else ["LIVE", "ENDED", "SOLD"])
+        q = q.where(Listing.status.in_(visible if status == "ALL" else [status] if status in visible else []))
     if crop:
         q = q.where(func.lower(Listing.crop).like(f"%{crop.lower()}%"))
     if state:
@@ -278,6 +298,8 @@ def get_listing(lid: int, db: Session = Depends(get_db), authorization: str = He
         viewer = user_from_token(db, authorization[7:])
     li = db.get(Listing, lid)
     if not li or (li.hidden and not (viewer and viewer.role == "admin")):
+        raise HTTPException(404, "Listing not found")
+    if li.status in ("DRAFT", "CANCELLED") and not (viewer and (viewer.role == "admin" or viewer.id == li.farmer_id)):
         raise HTTPException(404, "Listing not found")
     return listing_dict(li, db, viewer)
 
@@ -505,12 +527,21 @@ async def ws_endpoint(ws: WebSocket, token: str, listing: int | None = None):
     db = SessionLocal()
     try:
         try:
-            user_id = user_from_token(db, token).id
+            u = user_from_token(db, token)
         except HTTPException:
             await ws.close(code=4401)
             return
+        user_id = u.id
+        allowed = True
+        if listing:                       # a listing room is open only to the owner, admins and verified buyers (who can see the blind order book anyway)
+            li = db.get(Listing, listing)
+            allowed = bool(li and not li.hidden and li.status not in ("DRAFT", "CANCELLED")
+                           and (u.role == "admin" or li.farmer_id == u.id or (u.role == "buyer" and u.verified)))
     finally:
         db.close()
+    if not allowed:
+        await ws.close(code=4403)
+        return
     await ws.accept()
     rooms = [f"user:{user_id}"]
     if listing:
@@ -520,7 +551,10 @@ async def ws_endpoint(ws: WebSocket, token: str, listing: int | None = None):
     await ws.send_json({"type": "hello", "rooms": rooms})
     try:
         while True:
-            await ws.receive_text()
+            msg = await ws.receive_text()
+            if len(msg) > 1024:           # clients never need to send anything big; refuse flooding
+                await ws.close(code=1009)
+                break
     except WebSocketDisconnect:
         pass
     finally:

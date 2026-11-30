@@ -28,7 +28,7 @@ function useSwitch() {
   const go = async (p: Persona, after?: () => void) => {
     setBusy(p.id); setErr("");
     try {
-      const r = await fetch(`${API}/dev/login-as`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ user_id: p.id }) });
+      const r = await fetch(`${API}/dev/login-as`, { method: "POST", headers: { "Content-Type": "application/json", "X-AgriConnect-Dev": "1" }, body: JSON.stringify({ user_id: p.id }) });
       if (!r.ok) throw new Error((await r.json()).detail ?? "Could not switch");
       const u = await signIn((await r.json()).token);
       after?.();

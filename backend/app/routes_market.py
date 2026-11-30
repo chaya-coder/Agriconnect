@@ -1,7 +1,7 @@
 from datetime import timedelta
 from decimal import Decimal
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import Query, APIRouter, Depends, HTTPException
 from sqlalchemy import select, func
 from sqlalchemy.orm import Session
 
@@ -45,7 +45,7 @@ def prices(crop: str, db: Session = Depends(get_db)):
 
 
 @router.get("/history")
-def history(crop: str, market: str, weeks: int = 104, db: Session = Depends(get_db)):
+def history(crop: str, market: str, weeks: int = Query(104, ge=1, le=520), db: Session = Depends(get_db)):
     rows = db.execute(select(MarketPrice).where(MarketPrice.crop == crop, MarketPrice.market == market)
                       .order_by(MarketPrice.date.desc()).limit(weeks)).scalars().all()[::-1]
     if not rows:
@@ -77,7 +77,7 @@ def demand(crop: str, db: Session = Depends(get_db)):
 
 
 @router.get("/recommend")
-def recommend(crop: str, quantity_kg: float = 1000, lat: float | None = None, lon: float | None = None, rate: float = 1.5,
+def recommend(crop: str, quantity_kg: float = Query(1000, gt=0, le=10_000_000), lat: float | None = Query(None, ge=-90, le=90, allow_inf_nan=False), lon: float | None = Query(None, ge=-180, le=180, allow_inf_nan=False), rate: float = Query(1.5, ge=0, le=100),
               db: Session = Depends(get_db)):
     """Rank markets by estimated net price per quintal = latest modal price - straight-line transport estimate."""
     data = prices(crop, db)

@@ -1,5 +1,7 @@
 from fastapi import APIRouter, Depends, Header, HTTPException
-from pydantic import BaseModel, Field
+import json
+
+from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.orm import Session
 
 from . import agent, bidding
@@ -12,12 +14,19 @@ router = APIRouter(prefix="/agent")
 
 class ChatIn(BaseModel):
     text: str = Field(min_length=1, max_length=600)
-    lang: str = "en"
+    lang: str = Field(default="en", max_length=8)
     context: dict | None = None
+
+    @field_validator("context")
+    @classmethod
+    def _small(cls, v):
+        if v is not None and len(json.dumps(v, default=str)) > 4000:
+            raise ValueError("context too large")
+        return v
 
 
 class ConfirmIn(BaseModel):
-    action_token: str
+    action_token: str = Field(max_length=2000)
 
 
 def optional_user(authorization: str = Header(default=""), db: Session = Depends(get_db)) -> User | None:
@@ -33,7 +42,8 @@ def optional_user(authorization: str = Header(default=""), db: Session = Depends
 def chat(body: ChatIn, db: Session = Depends(get_db), user: User | None = Depends(optional_user)):
     out = agent.respond(db, user, body.text, body.lang, body.context)
     # every agent turn is logged (tool + intent, not full personal data)
-    audit(db, user.id if user else None, "agent_turn", f"intent:{out['intent']} tool:{out['tool']}", body.text[:200])
+    if user:                                   # anonymous chat is not written to the database (no write amplification for unauthenticated callers)
+        audit(db, user.id, "agent_turn", f"intent:{out['intent']} tool:{out['tool']}", body.text[:200])
     db.commit()
     return out
 
@@ -46,6 +56,16 @@ def confirm(body: ConfirmIn, db: Session = Depends(get_db), user: User = Depends
         raise HTTPException(400, "This confirmation expired or is invalid. Ask me again.")
     if action["type"] != "create_listing":
         raise HTTPException(400, "Unknown action")
+    from sqlalchemy.dialects.postgresql import insert as pg_insert
+    from .models import Setting
+    if db.execute(pg_insert(Setting.__table__).values(key=f"jti:{action['_nonce']}", value="used").on_conflict_do_nothing().returning(Setting.__table__.c.key)).first() is None:
+        raise HTTPException(409, "This confirmation was already used.")           # single-use: a replayed token cannot create a second listing
+    from .schemas import ListingIn
+    from pydantic import ValidationError
+    try:
+        ListingIn(**{**action["payload"], "publish": False})
+    except ValidationError:
+        raise HTTPException(422, "The drafted listing is not valid. Ask me again.")
     p = action["payload"]
     f = db.get(User, user.id)
     li = Listing(farmer_id=user.id, crop=p["crop"], quantity_kg=p["quantity_kg"], expected_price=p["expected_price"], min_price=p["min_price"],

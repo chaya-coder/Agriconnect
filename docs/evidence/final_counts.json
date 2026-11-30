@@ -1,0 +1,259 @@
+{
+ "tests": {
+  "backend_total": 167,
+  "e2e_total": 66,
+  "e2e_full_run": 66,
+  "e2e_unexpected": 0,
+  "e2e_flaky": 0
+ },
+ "bugs": {
+  "found": 32,
+  "fixed": 32,
+  "open": 0,
+  "ledger": [
+   {
+    "area": "Realtime",
+    "bug": "WebSocket events never reached browsers (transaction ended before events were published)",
+    "fix": "Fixed (after_commit publishing)"
+   },
+   {
+    "area": "Realtime",
+    "bug": "Async event loop deadlocked when a sync handler published inside the request",
+    "fix": "Fixed (queue + flush)"
+   },
+   {
+    "area": "Agent",
+    "bug": "Lexicon missed common crop/intent words (\"rate\", Kannada/Hindi synonyms)",
+    "fix": "Fixed"
+   },
+   {
+    "area": "UI",
+    "bug": "360 px horizontal overflow on several pages",
+    "fix": "Fixed"
+   },
+   {
+    "area": "UI",
+    "bug": "Accessibility: charts without data tables, unlabelled controls, low contrast",
+    "fix": "Fixed"
+   },
+   {
+    "area": "Load",
+    "bug": "Request storm exhausted the DB pool",
+    "fix": "Fixed (pool sizing, release before slow work)"
+   },
+   {
+    "area": "UI",
+    "bug": "Empty states shown on pages that should have data",
+    "fix": "Fixed (richer demo data, honest empty states elsewhere)"
+   },
+   {
+    "area": "Auth",
+    "bug": "OTP resend/lock edge cases",
+    "fix": "Fixed"
+   },
+   {
+    "area": "Analytics",
+    "bug": "Charts showed 0 after midnight IST (UTC vs local day mismatch)",
+    "fix": "Fixed (IST bucketing)"
+   },
+   {
+    "area": "Core",
+    "bug": "`award()` relied on `rowcount`, which is -1 for ON CONFLICT inserts (points could be skipped)",
+    "fix": "Fixed (RETURNING)"
+   },
+   {
+    "area": "PriceNet",
+    "bug": "Forecast cache mutated shared objects; DB connection held during training",
+    "fix": "Fixed"
+   },
+   {
+    "area": "KrishiPool",
+    "bug": "Two simultaneous pool creations could both succeed",
+    "fix": "Fixed (row locks)"
+   },
+   {
+    "area": "PriceNet",
+    "bug": "Ensemble worse than naive on first evaluation",
+    "fix": "Fixed (persistence member, shrinkage); result reported honestly"
+   },
+   {
+    "area": "TrustShield",
+    "bug": "Simple average diluted detectors",
+    "fix": "Fixed (logistic stacking)"
+   },
+   {
+    "area": "UI",
+    "bug": "WaitWise intro text below WCAG contrast on the listing page",
+    "fix": "Fixed"
+   },
+   {
+    "area": "UI",
+    "bug": "Scrollable tables not keyboard-focusable (WaitWise, TrustShield, KrishiPool statements)",
+    "fix": "Fixed"
+   },
+   {
+    "area": "Security",
+    "bug": "Published default JWT/payment secrets let anyone forge an admin token or a payment callback",
+    "fix": "No built-in defaults: production must set 32+ char secrets (fails closed); otherwise a random secret is generated once into a git-ignored file; separate derived"
+   },
+   {
+    "area": "Security",
+    "bug": "OTP returned in the API response by default (account takeover)",
+    "fix": "Fail closed: the code is shown only when `OTP_SHOW_CODE=1` is set explicitly (demo scripts set it)"
+   },
+   {
+    "area": "Security",
+    "bug": "Demo reset / login-as unauthenticated and CSRF-able; demo-looking accounts could be self-registered",
+    "fix": "Header `X-AgriConnect-Dev` required (a web page cannot send it without a refused CORS preflight); `@agriconnect.demo` emails and the demo phone range cannot be "
+   },
+   {
+    "area": "Security",
+    "bug": "docker-compose exposed PostgreSQL without a password and re-seeded on every start",
+    "fix": "Password required, bound to 127.0.0.1, seed removed from the start command"
+   },
+   {
+    "area": "Security",
+    "bug": "Wash trading farmed unlimited points; sandbox top-ups unlimited",
+    "fix": "Sale points capped per sale (500) and per buyer-farmer pair per 24 h (1,000); accuracy points limited; sandbox top-up \u2264 \u20b91 lakh each and \u20b92 lakh per day; sandbo"
+   },
+   {
+    "area": "Security",
+    "bug": "Dust and absurd-price bids (ladder griefing, unpayable sales)",
+    "fix": "Minimum bid quantity (10 kg or the lot), price \u2264 10\u00d7 expected price, strict numeric bounds"
+   },
+   {
+    "area": "Security",
+    "bug": "Pool radius bypassed by editing location; inflated quantities stole shares",
+    "fix": "Location locked while pooled and limited to 5 changes/day; per-member quantity \u2264 50,000 kg"
+   },
+   {
+    "area": "Security",
+    "bug": "`/pricenet/forecast` an authenticated CPU DoS",
+    "fix": "Connection released before training, \u2264 2 concurrent trainings, single-flight per series, 30 requests/min/user, background pre-warm"
+   },
+   {
+    "area": "Security",
+    "bug": "18 inputs caused HTTP 500; no body-size limit",
+    "fix": "Bounds on every schema field, `Query` limits, NaN/Infinity rejected, `DataError` \u2192 422, 2 MB body cap, JWT subject parsing hardened, absurd agent numbers ignore"
+   },
+   {
+    "area": "Security",
+    "bug": "Agent confirm token replayable; client draft bypassed validation",
+    "fix": "Single-use nonce stored in the database; the draft is validated with the same rules as the listing form (also forbidding markup characters); anonymous chat no l"
+   },
+   {
+    "area": "Security",
+    "bug": "WebSocket listing rooms open to anyone and bid broadcasts carried buyer identity; no frame limit",
+    "fix": "Rooms limited to the owner, admins and verified buyers; broadcast hides buyers; frames > 1 KB closed"
+   },
+   {
+    "area": "Security",
+    "bug": "OTP cooldown raceable; request flooding; buyer-registered phone numbers could squat a farmer's number",
+    "fix": "Per-number advisory lock, per-IP limit, buyer phone no longer stored"
+   },
+   {
+    "area": "Security",
+    "bug": "No login lockout; timing revealed account existence; weak passwords accepted",
+    "fix": "Always hash (dummy for unknown emails), 10 attempts/15 min per account and 40/5 min per IP, password policy"
+   },
+   {
+    "area": "Security",
+    "bug": "Anonymous callers saw drafts/cancelled/sold lots with exact farm coordinates; trust scores enumerable; anonymous agent chat wrote rows",
+    "fix": "Anonymous = LIVE only, drafts private, location to ~1 km for non-owners, trust visible only to owner/admin/counterparties"
+   },
+   {
+    "area": "Security",
+    "bug": "No security headers/CSP; uploads open to every role and could be served as pages",
+    "fix": "API and web send CSP, nosniff, frame-deny, referrer, permissions headers; uploads limited to farmers/companies/admin with a rate limit; uploaded files served wi"
+   },
+   {
+    "area": "Security",
+    "bug": "Sandbox endpoints ungated; unpinned dependencies",
+    "fix": "`SANDBOX_PAYMENTS` switch; versions recorded in `backend/requirements.lock.txt`"
+   }
+  ],
+  "test_suite_defects_fixed": 6
+ },
+ "security": [
+  {
+   "finding": "Published default JWT/payment secrets let anyone forge an admin token or a payment callback",
+   "severity": "Critical",
+   "status": "Fixed"
+  },
+  {
+   "finding": "OTP returned in the API response by default (account takeover)",
+   "severity": "High",
+   "status": "Fixed"
+  },
+  {
+   "finding": "Demo reset / login-as unauthenticated and CSRF-able; demo-looking accounts could be self-registered",
+   "severity": "High",
+   "status": "Fixed"
+  },
+  {
+   "finding": "docker-compose exposed PostgreSQL without a password and re-seeded on every start",
+   "severity": "High",
+   "status": "Fixed"
+  },
+  {
+   "finding": "Wash trading farmed unlimited points; sandbox top-ups unlimited",
+   "severity": "Medium",
+   "status": "Fixed"
+  },
+  {
+   "finding": "Dust and absurd-price bids (ladder griefing, unpayable sales)",
+   "severity": "Medium",
+   "status": "Fixed"
+  },
+  {
+   "finding": "Pool radius bypassed by editing location; inflated quantities stole shares",
+   "severity": "Medium",
+   "status": "Fixed"
+  },
+  {
+   "finding": "`/pricenet/forecast` an authenticated CPU DoS",
+   "severity": "Medium",
+   "status": "Fixed"
+  },
+  {
+   "finding": "18 inputs caused HTTP 500; no body-size limit",
+   "severity": "Medium",
+   "status": "Fixed"
+  },
+  {
+   "finding": "Agent confirm token replayable; client draft bypassed validation",
+   "severity": "Medium",
+   "status": "Fixed"
+  },
+  {
+   "finding": "WebSocket listing rooms open to anyone and bid broadcasts carried buyer identity; no frame limit",
+   "severity": "Medium",
+   "status": "Fixed"
+  },
+  {
+   "finding": "OTP cooldown raceable; request flooding; buyer-registered phone numbers could squat a farmer's number",
+   "severity": "Medium",
+   "status": "Fixed"
+  },
+  {
+   "finding": "No login lockout; timing revealed account existence; weak passwords accepted",
+   "severity": "Medium",
+   "status": "Fixed"
+  },
+  {
+   "finding": "Anonymous callers saw drafts/cancelled/sold lots with exact farm coordinates; trust scores enumerable; anonymous agent chat wrote rows",
+   "severity": "Low",
+   "status": "Fixed"
+  },
+  {
+   "finding": "No security headers/CSP; uploads open to every role and could be served as pages",
+   "severity": "Low",
+   "status": "Fixed"
+  },
+  {
+   "finding": "Sandbox endpoints ungated; unpinned dependencies",
+   "severity": "Info",
+   "status": "Fixed"
+  }
+ ]
+}

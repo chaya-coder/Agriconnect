@@ -1,6 +1,6 @@
 # AgriConnect AI — STATUS
 
-_Last updated: 30 Nov 2026. States: **DONE** (built + verified by a test that ran and passed), **PARTIAL** (works, with a stated limit), **NOT DONE**._
+_Last updated: 1 Dec 2026. Latest runs: backend 167 passed; browser E2E 66 passed (0 failed, 0 flaky); load test 0 server errors; 32 product bugs found and fixed (see docs/BUG_LEDGER.md), 0 open; 16 red-team findings fixed (docs/SECURITY_AUDIT.md). States: **DONE** (built + verified by a test that ran and passed), **PARTIAL** (works, with a stated limit), **NOT DONE**._
 
 ## Assumptions (blanks in the build prompt)
 - Deadline Tue 1 Dec 2026 09:30 IST; one builder (Claude) with the user as product owner.

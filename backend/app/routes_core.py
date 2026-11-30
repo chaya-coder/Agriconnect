@@ -162,7 +162,7 @@ def update_me(body: ProfileUpdate, u: User = Depends(current_user), db: Session 
         from .models import Pool, PoolMember
         if db.scalar(select(PoolMember.id).join(Pool, Pool.id == PoolMember.pool_id).where(PoolMember.farmer_id == u.id, Pool.status.in_(["OPEN", "LISTED"])).limit(1)):
             raise HTTPException(409, "You cannot change your farm location while you are in a pool")
-        rate_limit(f"loc:{u.id}", 5, 86400, "Your farm location was changed too often today")
+        rate_limit(f"loc:{u.id}", 5 * _RELAX, 86400, "Your farm location was changed too often today")
     for k, v in changes.items():
         setattr(u, k, v)
     awarded = 0

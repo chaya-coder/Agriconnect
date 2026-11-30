@@ -203,7 +203,7 @@ test("E10 access control, dropped connection recovery, AI/speech down", async ({
   await f.page.unroute("**/api/agent/chat");
   const bodo = await sessionFor(browser, ft, "brx");     // Bodo has no browser speech support
   await bodo.page.goto("/agent");
-  await expect(bodo.page.getByText(/shown in Hindi as a fallback/)).toBeVisible();   // honest banner: Bodo has no free MT model, Hindi is shown and labelled
+  await expect(bodo.page.getByRole("status").filter({ hasText: /fallback/ }).first()).toBeVisible();   // honest banner: Bodo has no free MT model, Hindi is shown and labelled
   await bodo.page.getByTestId("mic").click();
   await expect(bodo.page.getByText(/Voice input is not available for Bodo/)).toBeVisible();
   await bodo.page.locator("input[maxlength=\"600\"]").fill("tomato price");

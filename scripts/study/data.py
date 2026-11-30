@@ -72,4 +72,4 @@ def coverage():
 
 
 # Test counts (latest full runs). Updated by the build script when evidence files change.
-TESTS = {"backend_total": 104, "e2e_full_run": 55, "e2e_new_since": 7}
+TESTS = {"backend_total": 167, "e2e_full_run": 66, "e2e_total": 66, "e2e_new_since": 11}

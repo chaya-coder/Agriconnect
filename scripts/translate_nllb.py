@@ -46,6 +46,7 @@ def main():
     src = json.loads((LOC / "_source.json").read_text(encoding="utf-8"))
     print("loading", MODEL, flush=True)
     tok = AutoTokenizer.from_pretrained(MODEL, src_lang="eng_Latn")
+    torch.set_num_threads(4)
     model = AutoModelForSeq2SeqLM.from_pretrained(MODEL).eval()
     rp = LOC / "_report.json"
     report = json.loads(rp.read_text(encoding="utf-8")) if rp.exists() else {}
@@ -54,14 +55,14 @@ def main():
             print(f"{code}: not supported by NLLB-200 -> English fallback", flush=True); continue
         path = LOC / f"{code}.json"
         done = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
-        todo = [s for s in src if s not in done]
+        todo = sorted((s for s in src if s not in done), key=len)   # similar lengths per batch = less padding = faster
         rejected, t0 = [], time.time()
-        for i in range(0, len(todo), 12):
-            batch = todo[i:i + 12]
+        for i in range(0, len(todo), 24):
+            batch = todo[i:i + 24]
             sh = [shield(s) for s in batch]
             enc = tok([s for s, _ in sh], return_tensors="pt", padding=True, truncation=True, max_length=256)
             with torch.inference_mode():
-                out = model.generate(**enc, forced_bos_token_id=tok.convert_tokens_to_ids(CODES[code]), num_beams=3, max_new_tokens=256)
+                out = model.generate(**enc, forced_bos_token_id=tok.convert_tokens_to_ids(CODES[code]), num_beams=1, do_sample=False, max_new_tokens=200)
             for s, (_, saved), tr in zip(batch, sh, tok.batch_decode(out, skip_special_tokens=True)):
                 tr = unshield(tr.strip(), saved)
                 if not tr or sorted(PH.findall(tr)) != sorted(PH.findall(s)):

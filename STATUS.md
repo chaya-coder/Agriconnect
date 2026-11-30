@@ -35,6 +35,7 @@ Optional items (QR produce passport, image processing, multi-agent): **not built
 | E1 full trade, three consecutive runs per viewport | **6 / 6** | 0 | — |
 | Accessibility: axe-core WCAG 2 A/AA on 36 page scans (all roles, desktop + 360 px) | 36 scans, **0 findings of any severity** | 0 | manual screen-reader pass **not executed** |
 | Load run (autocannon + 400-bid storm, 20 concurrent) | 0 server errors; storm: 118 accepted, 282 ladder rejections; integrity checks held | 0 | k6 not used (not installed) |
+| Clean-clone audit of the published repo (`scripts/audit_clean_clone.sh`: checklist files, pip install, 54 backend tests, npm ci, tsc, next build, seed) | **all checks passed** (`docs/evidence/clean-clone-audit.txt`) | 0 | — |
 | Secret scan (files + git history), `npm audit`, `pip-audit` | clean / 0 vulnerabilities / none | 0 | — |
 | Voice: recorded audio recognition per language | — | — | **Not executed** (needs a human with a microphone; see `LANGUAGES.md`) |
 | Restart during a live auction | — | — | **Not executed** as a dedicated test (state lives in PostgreSQL; expiry sweeps are idempotent) |

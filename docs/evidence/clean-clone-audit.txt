@@ -1,0 +1,36 @@
+PASS  clone https://github.com/chaya-coder/Agriconnect.git
+--- checklist: files required by the submission rules ---
+PASS  exists: README.md
+PASS  exists: STATUS.md
+PASS  exists: CLAUDE.md
+PASS  exists: LANGUAGES.md
+PASS  exists: .env.example
+PASS  exists: backend/requirements.txt
+PASS  exists: frontend/package.json
+PASS  exists: docker-compose.yml
+PASS  exists: docs/API.md
+PASS  exists: docs/openapi.json
+PASS  exists: docs/explain
+PASS  exists: docs/DEMO_SCRIPT.md
+PASS  exists: docs/QA.md
+PASS  exists: backend/seed.py
+PASS  exists: backend/alembic/versions/0001_initial_schema.py
+PASS  exists: backend/app/fairdeal.py
+PASS  exists: backend/app/agent.py
+PASS  exists: backend/app/forecast.py
+PASS  exists: scripts/translate_nllb.py
+PASS  no .env tracked
+PASS  no private keys tracked
+PASS  no hf_/ghp_/sk- tokens tracked
+PASS  multiple commits (not one dump)
+--- backend: install + tests on real PostgreSQL ---
+PASS  pip install -r backend/requirements.txt
+PASS  backend tests (54 passed, 92 warnings in 36.91s)
+--- frontend: install + type-check + production build ---
+PASS  npm ci
+PASS  tsc --noEmit
+PASS  next build
+--- seed ---
+PASS  python seed.py (demo data loads)
+
+AUDIT RESULT: ALL CHECKS PASSED

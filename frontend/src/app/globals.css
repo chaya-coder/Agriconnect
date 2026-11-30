@@ -64,3 +64,18 @@ h1, h2, h3, .font-display { font-family: var(--font-display); letter-spacing: -0
 @media (prefers-reduced-motion: no-preference) { .skeleton { animation: shimmer 1.4s infinite; } @keyframes shimmer { to { background-position: -200% 0; } } }
 .grain::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .05; mix-blend-mode: multiply;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence baseFrequency='.8' numOctaves='2'/></filter><rect width='120' height='120' filter='url(%23n)'/></svg>"); }
+
+/* Script fonts: when the UI language uses a non-Latin script, put that script's font first (both body and headings) */
+html[data-script="Devanagari"] { --font-sans: var(--font-deva), var(--font-body), sans-serif; --font-display: var(--font-deva), serif; }
+html[data-script="Bengali"] { --font-sans: var(--font-beng), var(--font-body), sans-serif; --font-display: var(--font-beng), serif; }
+html[data-script="Gujarati"] { --font-sans: var(--font-gujr), var(--font-body), sans-serif; --font-display: var(--font-gujr), serif; }
+html[data-script="Gurmukhi"] { --font-sans: var(--font-guru), var(--font-body), sans-serif; --font-display: var(--font-guru), serif; }
+html[data-script="Kannada"] { --font-sans: var(--font-knda), var(--font-body), sans-serif; --font-display: var(--font-knda), serif; }
+html[data-script="Malayalam"] { --font-sans: var(--font-mlym), var(--font-body), sans-serif; --font-display: var(--font-mlym), serif; }
+html[data-script="Odia"] { --font-sans: var(--font-orya), var(--font-body), sans-serif; --font-display: var(--font-orya), serif; }
+html[data-script="Tamil"] { --font-sans: var(--font-taml), var(--font-body), sans-serif; --font-display: var(--font-taml), serif; }
+html[data-script="Telugu"] { --font-sans: var(--font-telu), var(--font-body), sans-serif; --font-display: var(--font-telu), serif; }
+html[data-script="Perso-Arabic"] { --font-sans: var(--font-arab), var(--font-body), sans-serif; --font-display: var(--font-arab), serif; }
+html[data-script="Ol Chiki"] { --font-sans: var(--font-olck), var(--font-body), sans-serif; --font-display: var(--font-olck), serif; }
+html[data-script="Meitei Mayek"] { --font-sans: var(--font-mtei), var(--font-body), sans-serif; --font-display: var(--font-mtei), serif; }
+html:not([data-script="Latin"]) h1, html:not([data-script="Latin"]) h2, html:not([data-script="Latin"]) h3 { letter-spacing: 0; line-height: 1.25; }

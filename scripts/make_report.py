@@ -40,13 +40,14 @@ def bar_chart(title, rows, width=720, unit="", colors=None, note="", names=None)
     for i, (label, v) in enumerate(rows):
         vals = list(v) if multi else [v]
         y = 10 + i * 34
-        out.append(f"<text x='0' y='{y + 14}' class='lbl'>{esc(label)}</text>")
+        short = label if len(label) <= 34 else label[:33] + '…'
+        out.append(f"<text x='0' y='{y + 14}' class='lbl'>{esc(short)}</text>")
         for k, val in enumerate(vals):
-            w = int((width - 280) * (val / mx))
+            w = int((width - 330) * (val / mx))
             by = y + k * (22 // series) if series > 1 else y
             bh = 22 // series if series > 1 else 20
-            out.append(f"<rect x='210' y='{by}' width='{max(w, 1)}' height='{bh}' rx='3' fill='{colors[k % len(colors)]}'/>")
-            out.append(f"<text x='{214 + w}' y='{by + bh - 3}' class='val'>{val:g}{unit}</text>")
+            out.append(f"<rect x='250' y='{by}' width='{max(w, 1)}' height='{bh}' rx='3' fill='{colors[k % len(colors)]}'/>")
+            out.append(f"<text x='{254 + w}' y='{by + bh - 3}' class='val'>{val:g}{unit}</text>")
     out.append("</svg>")
     legend = ""
     if multi:
@@ -140,7 +141,7 @@ def main():
     cov = load("locale-coverage.json")
     parts.append("<section><h2>3. Language coverage</h2>")
     if cov:
-        parts.append(bar_chart("Translated UI strings per language (of 619)", [(k, v["translated"]) for k, v in cov.items()], colors=[BLUE],
+        parts.append(bar_chart(f"Translated UI strings per language (of {len(json.loads((ROOT / 'frontend/src/locales/_source.json').read_text(encoding='utf-8')))})", [(k, v["translated"]) for k, v in cov.items()], colors=[BLUE],
                                note="Machine-translated (NLLB-200) and unreviewed; Bodo, Dogri, Konkani have no free model and show an English fallback banner."))
     else:
         parts.append("<p class='na'>Not executed</p>")

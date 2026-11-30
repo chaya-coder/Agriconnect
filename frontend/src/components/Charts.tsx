@@ -14,11 +14,11 @@ const fmt = (v: number, money?: boolean) => (money ? "₹" : "") + Number(v).toL
 /** Visually-hidden table so screen-reader users get the same numbers as the chart. */
 function DataTable({ caption, labels, series }: { caption: string; labels: string[]; series: { name: string; data: (number | null)[] }[] }) {
   return (
-    <table className="sr-only">
+    <div className="sr-only"><table>
       <caption>{caption}</caption>
       <thead><tr><th scope="col"></th>{series.map((s) => <th scope="col" key={s.name}>{s.name}</th>)}</tr></thead>
       <tbody>{labels.map((l, i) => <tr key={l + i}><th scope="row">{l}</th>{series.map((s) => <td key={s.name}>{s.data[i] ?? ""}</td>)}</tr>)}</tbody>
-    </table>
+    </table></div>
   );
 }
 

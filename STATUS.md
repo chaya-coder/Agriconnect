@@ -17,33 +17,37 @@ _Last updated: 30 Nov 2026. States: **DONE** (built + verified by a test that ra
 | M3 | Live bidding: ladders, raise, reject/accept, history, chart, notifications | `/listings/[id]` | `/listings/{id}/bids`, `/bids/{id}/accept|reject`, `/ws` | bids, transactions, notifications | E1, E2, concurrency tests | 4, 6 | DONE |
 | FD | FairDeal net-per-quintal ranking | FairDeal panel | `/listings/{id}/fairdeal` | — | test_fairdeal (6), E1, agent test | 5 | DONE |
 | M4 | KrishiSathi agent (text + voice) | `/agent` | `/agent/chat`, `/agent/confirm` | audit_log | test_agent (34), E6 | 8 | DONE (LLM optional; templated by design) |
-| M5 | 22-language voice | language menu, `/agent` | — | — | E7, E6 (recogniser stubbed) | 8 | **PARTIAL** — see `LANGUAGES.md` |
+| M5 | 22-language voice | language menu, `/agent`, Listen button | `/tts` | — | E7 (23 languages), E6 (recogniser stubbed) | 8 | **PARTIAL** — all 22 selectable; 19 machine-translated (Santali may be partial); Bodo, Dogri, Konkani have no free model; Kannada speech output local, English/Hindi via browser; recorded-audio recognition untested. See `LANGUAGES.md` |
 | M6 | Rewards | `/rewards`, store | `/rewards`, `/store/orders` | points_entries | test_flow, E1, E5 | 6, 7 | DONE |
 | M7 | Equipment marketplace + company interface | `/store`, `/store/orders`, `/company` | `/store/*`, `/company/*` | products, offers, orders | E5 | 8 | DONE |
 | M8 | Market intelligence + forecast | `/market` | `/market/*` | market_prices | E8, forecast metrics in UI | 8 | DONE (data is a labelled demo seed) |
 | M9 | Buyer wallet | `/wallet`, `/transactions/[id]` | `/wallet/*`, `/transactions/*` | wallet_entries, payment_intents | test_flow, E1, E3 | 3, 7 | DONE (sandbox) |
 | ADM | Admin + audit log | `/admin` | `/admin/*` | audit_log, settings | E9 | 8 | DONE |
-| RPT | Reports with charts | dashboards, `/reports` (print/CSV) | `/analytics/*` | — | test_analytics (3), E9 | 8 | DONE |
+| RPT | Reports with charts | dashboards, `/reports` (print/CSV), `docs/TEST_REPORT.html` | `/analytics/*` | — | test_analytics (3), E9, E8 | 8 | DONE |
 
 Optional items (QR produce passport, image processing, multi-agent): **not built** (planned only after everything above passes). Blockchain: not planned.
 
-## Test evidence (real numbers; see `docs/TEST_REPORT.html` when generated)
-| Suite | Result |
-|---|---|
-| Backend pytest (FairDeal, ladders, accept/reject, wallet, refunds, callbacks, concurrency, agent, analytics) | **53 passed**, 0 failed |
-| E2E E1 full trade — desktop and 360 px | passed (2/2) |
-| E2 ladder rules, E3 wallet, E4 profile/search/chat, E9 admin, E10 access/recovery | passed (5/5) |
-| E5 company → store → redeem → track, E8 market dashboard | passed (2/2) |
-| E6 agent text + voice wiring (recogniser stubbed) | passed (2/2) |
-| E7 22 languages | pending final translation run |
-| Accessibility (axe-core WCAG 2 A/AA, all screens, desktop + 360 px) + keyboard | pending re-run after fixes |
-| Load test (k6 not installed → free npm tool), restart-during-auction, secret/dependency scans | pending |
+## Test evidence (real numbers from runs on 30 Nov 2026; charts in `docs/TEST_REPORT.html`, raw files in `docs/evidence/`)
+| Suite | Passed | Failed | Blocked / not executed |
+|---|---|---|---|
+| Backend pytest (FairDeal, ladders, accept/reject, wallet, refunds, signed callbacks, 50-bid race, double accept, agent 34 cases, analytics, TTS proxy) | **54** | 0 | 0 |
+| End-to-end Playwright on real frontend + backend + PostgreSQL (E1 desktop + 360 px, E2, E3, E4, E5, E6 x2, E8, E9, E10, E7 across 23 languages, accessibility x2 viewports, keyboard) | **38** | 0 | 0 |
+| E1 full trade, three consecutive runs per viewport | **6 / 6** | 0 | — |
+| Accessibility: axe-core WCAG 2 A/AA on 36 page scans (all roles, desktop + 360 px) | 36 scans, **0 findings of any severity** | 0 | manual screen-reader pass **not executed** |
+| Load run (autocannon + 400-bid storm, 20 concurrent) | 0 server errors; storm: 118 accepted, 282 ladder rejections; integrity checks held | 0 | k6 not used (not installed) |
+| Secret scan (files + git history), `npm audit`, `pip-audit` | clean / 0 vulnerabilities / none | 0 | — |
+| Voice: recorded audio recognition per language | — | — | **Not executed** (needs a human with a microphone; see `LANGUAGES.md`) |
+| Restart during a live auction | — | — | **Not executed** as a dedicated test (state lives in PostgreSQL; expiry sweeps are idempotent) |
+
+E2E runs use deterministic test adapters only for: OTP (simulated provider, code read from the API), payments (in-app sandbox), speech recogniser (stubbed in the voice-wiring test). Real LLM/speech providers were not involved.
 
 ## Bugs found by tests and fixed (honest log)
 1. WebSocket handler kept a DB transaction open per connection (blocked maintenance, would exhaust the pool).
 2. `async def` endpoints using a blocking DB session froze the event loop on row-lock waits (double-accept deadlocked on the real server; hidden by TestClient). Fixed: sync handlers + `after_commit` event publishing.
 3. Agent crop lexicon matched "rice" inside "price"; Marathi inflected crop names missed.
-4. Contrast of caption text below WCAG AA; chart canvases lacked text alternatives; scrollable tables not keyboard-reachable; label-in-name on the language button.
+4. Contrast of caption text below WCAG AA; chart canvases lacked text alternatives; scrollable tables not keyboard-reachable; label-in-name on the language button and notification badge.
+5. At 360 px the header and hidden chart data tables overflowed in translated languages (found by E7); fixed with a compact header and wrapped hidden tables.
+6. The first load-test bid storm placed no bids (every request rejected) and proved nothing; replaced by a controlled storm with integrity checks.
 
 ## Known limits (say these out loud in the demo)
 - OTP, payments and the market data are simulated/synthetic and labelled so.

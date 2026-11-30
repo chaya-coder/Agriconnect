@@ -13,7 +13,7 @@ export function Logo({ light }: { light?: boolean }) {
   return (
     <span className="inline-flex items-center gap-2.5">
       <span className="grid size-9 place-items-center rounded-xl bg-forest-700 text-amber-500 shadow-soft"><Sprout className="size-5" aria-hidden /></span>
-      <span className={cx("font-display text-xl font-semibold tracking-tight", light ? "text-white" : "text-forest-900")}>Agri<span className="text-amber-600">Connect</span></span>
+      <span className={cx("font-display text-xl font-semibold tracking-tight max-[430px]:hidden", light ? "text-white" : "text-forest-900")}>Agri<span className="text-amber-600">Connect</span></span>
     </span>
   );
 }
@@ -40,7 +40,7 @@ function LangMenu() {
   return (
     <div className="relative" ref={ref}>
       <button onClick={() => setOpen(!open)} aria-haspopup="listbox" aria-expanded={open} aria-label={`${langByCode(lang).native}, ${t("Language")}`} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line bg-white px-3 text-sm font-semibold hover:bg-paper-2">
-        <Globe className="size-4 text-forest-700" aria-hidden /><span>{langByCode(lang).native}</span>
+        <Globe className="size-4 shrink-0 text-forest-700" aria-hidden /><span className="max-w-[6.5rem] truncate">{langByCode(lang).native}</span>
       </button>
       {open && (
         <div role="listbox" aria-label={t("Choose language")} className="rise absolute end-0 z-40 mt-2 max-h-[70vh] w-64 overflow-auto rounded-2xl border border-line bg-white p-1.5 shadow-lift">
@@ -99,7 +99,7 @@ function Bell_({ onNew }: { onNew: (t: string) => void }) {
 
 export function Shell({ children, bare }: { children: ReactNode; bare?: boolean }) {
   const { user, signOut } = useAuth();
-  const { t, lang, translated, reviewed } = useI18n();
+  const { t, lang, translated, reviewed, coverage } = useI18n();
   const path = usePathname();
   const router = useRouter();
   const { toast, node } = useToast();
@@ -109,7 +109,7 @@ export function Shell({ children, bare }: { children: ReactNode; bare?: boolean 
     <div className="min-h-screen flex flex-col">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:m-2 focus:rounded-lg focus:bg-white focus:p-3">{t("Skip to content")}</a>
       <header className="sticky top-0 z-30 border-b border-line/80 bg-paper/85 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4">
+        <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-3 sm:gap-3 sm:px-4">
           <Link href={user ? homeFor(user) : "/"} aria-label="AgriConnect"><Logo /></Link>
           {!bare && (
             <nav aria-label={t("Main")} className="ms-6 hidden md:flex items-center gap-1">
@@ -118,7 +118,7 @@ export function Shell({ children, bare }: { children: ReactNode; bare?: boolean 
                   <n.icon className="size-4" aria-hidden />{n.label}
                 </Link>))}
             </nav>)}
-          <div className="ms-auto flex items-center gap-2">
+          <div className="ms-auto flex min-w-0 items-center gap-1.5 sm:gap-2">
             <LangMenu />
             {user && <Bell_ onNew={(m) => toast(m)} />}
             {user ? (
@@ -129,9 +129,10 @@ export function Shell({ children, bare }: { children: ReactNode; bare?: boolean 
           </div>
         </div>
       </header>
-      {lang !== "en" && (!translated || !reviewed) && (
+      {lang !== "en" && (!translated || !reviewed || coverage < 0.95) && (
         <div role="status" className="border-b border-amber-500/30 bg-amber-50 px-4 py-2 text-center text-sm text-amber-700">
           {!translated ? t("The interface is not yet translated into {l}; showing English. No free machine-translation model covers this language.", { l: langByCode(lang).name })
+            : coverage < 0.95 ? t("Only {p}% of the interface is translated into {l}; the rest shows English. Machine-translated and not reviewed.", { p: Math.round(coverage * 100), l: langByCode(lang).name })
             : t("Machine-translated and not yet reviewed by a native speaker.")}
         </div>)}
       <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 pb-32 pt-8 md:pb-16">{children}</main>

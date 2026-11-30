@@ -113,5 +113,26 @@
   "rejected": [
    "Namaste, {name}"
   ]
+ },
+ "ta": {
+  "translated": 670,
+  "total": 672,
+  "rejected": [
+   "Cancel and refund #{n}?",
+   "The interface is not yet translated into {l}; showing English. No free machine-translation model covers this language."
+  ]
+ },
+ "te": {
+  "translated": 672,
+  "total": 672,
+  "rejected": []
+ },
+ "ur": {
+  "translated": 670,
+  "total": 672,
+  "rejected": [
+   "Average modal price across {n} markets:",
+   "You are accepting the bid from {buyer}. This closes the listing, rejects all other bids and creates a transaction. It cannot be undone."
+  ]
  }
 }

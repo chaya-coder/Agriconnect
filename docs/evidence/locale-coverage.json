@@ -1,0 +1,112 @@
+{
+ "as": {
+  "translated": 671,
+  "missing": 1,
+  "broken": 0
+ },
+ "bn": {
+  "translated": 665,
+  "missing": 7,
+  "broken": 0
+ },
+ "brx": {
+  "translated": 0,
+  "missing": 672,
+  "broken": 0
+ },
+ "doi": {
+  "translated": 0,
+  "missing": 672,
+  "broken": 0
+ },
+ "gu": {
+  "translated": 672,
+  "missing": 0,
+  "broken": 0
+ },
+ "hi": {
+  "translated": 672,
+  "missing": 0,
+  "broken": 0
+ },
+ "kn": {
+  "translated": 671,
+  "missing": 1,
+  "broken": 0
+ },
+ "ks": {
+  "translated": 672,
+  "missing": 0,
+  "broken": 0
+ },
+ "kok": {
+  "translated": 0,
+  "missing": 672,
+  "broken": 0
+ },
+ "mai": {
+  "translated": 671,
+  "missing": 1,
+  "broken": 0
+ },
+ "ml": {
+  "translated": 670,
+  "missing": 2,
+  "broken": 0
+ },
+ "mni": {
+  "translated": 665,
+  "missing": 7,
+  "broken": 0
+ },
+ "mr": {
+  "translated": 666,
+  "missing": 6,
+  "broken": 0
+ },
+ "ne": {
+  "translated": 672,
+  "missing": 0,
+  "broken": 0
+ },
+ "or": {
+  "translated": 672,
+  "missing": 0,
+  "broken": 0
+ },
+ "pa": {
+  "translated": 672,
+  "missing": 0,
+  "broken": 0
+ },
+ "sa": {
+  "translated": 667,
+  "missing": 5,
+  "broken": 0
+ },
+ "sat": {
+  "translated": 368,
+  "missing": 304,
+  "broken": 0
+ },
+ "sd": {
+  "translated": 671,
+  "missing": 1,
+  "broken": 0
+ },
+ "ta": {
+  "translated": 670,
+  "missing": 2,
+  "broken": 0
+ },
+ "te": {
+  "translated": 672,
+  "missing": 0,
+  "broken": 0
+ },
+ "ur": {
+  "translated": 670,
+  "missing": 2,
+  "broken": 0
+ }
+}

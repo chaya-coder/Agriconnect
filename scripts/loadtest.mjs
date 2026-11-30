@@ -1,7 +1,10 @@
 // Short load run (free tool: autocannon, run from frontend/node_modules). Writes docs/evidence/loadtest.json.
 // Usage:  cd frontend && node ../scripts/loadtest.mjs      (API on :8000 with ALLOW_DEV_RESET=1)
-import autocannon from "autocannon";
 import fs from "node:fs";
+import path from "node:path";
+import { createRequire } from "node:module";
+// autocannon is a dev dependency of the frontend: resolve it from the current folder (run from frontend/)
+const autocannon = createRequire(path.resolve("package.json"))("autocannon");
 
 const API = "http://localhost:8000/api";
 const j = async (p, body, tok) => (await fetch(API + p, { method: body ? "POST" : "GET", headers: { "Content-Type": "application/json", ...(tok ? { Authorization: "Bearer " + tok } : {}) }, body: body ? JSON.stringify(body) : undefined })).json();
@@ -21,17 +24,28 @@ results["GET /health"] = summarize(await run("health", { url: API + "/health" })
 results["GET /listings (search)"] = summarize(await run("listings", { url: API + "/listings?crop=Tomato" }));
 results["GET /market/prices"] = summarize(await run("prices", { url: API + "/market/prices?crop=Tomato" }));
 results["GET /listings/{id}/book"] = summarize(await run("book", { url: `${API}/listings/${listing}/book`, headers: { Authorization: "Bearer " + buyers[0] } }));
-// bid storm: 3 buyers hammer an ascending price; most are rejected by the ladder (409) — that is the point; correctness is checked after
-let price = 2000;
-const storm = await run("bid storm", { method: "POST", url: `${API}/listings/${listing}/bids`, connections: 15, duration: 8,
-  setupClient: (c) => { c.setHeaders({ "Content-Type": "application/json", Authorization: "Bearer " + buyers[Math.floor(Math.random() * 3)] }); },
-  requests: [{ method: "POST", path: `/listings/${listing}/bids`, setupRequest: (req) => { req.body = JSON.stringify({ term: "PICKUP", price: (price += 5), quantity_kg: 100 }); return req; } }] });
-const s = summarize(storm); results["POST /bids (storm; 409 ladder rejections expected)"] = { ...s, non2xx: undefined, note_non2xx: storm.r.non2xx };
+// bid storm: 20 concurrent workers, 3 buyers, strictly increasing prices; ladder rejections (409) are expected and counted
+const N = 400, CONC = 20; let counter = 0; const codes = {}, lat = []; const accepted = [];
+const worker = async () => {
+  while (true) {
+    const i = counter++; if (i >= N) return;
+    const price = 2000 + 5 * i, buyer = buyers[i % 3];
+    const t0 = performance.now();
+    const r = await fetch(`${API}/listings/${listing}/bids`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + buyer }, body: JSON.stringify({ term: "PICKUP", price, quantity_kg: 100 }) });
+    lat.push(performance.now() - t0); codes[r.status] = (codes[r.status] ?? 0) + 1; if (r.status === 200) accepted.push(price); await r.arrayBuffer();
+  }
+};
+const t0 = performance.now(); await Promise.all(Array.from({ length: CONC }, worker)); const secs = (performance.now() - t0) / 1000;
+lat.sort((a, b) => a - b); const pct = (q) => Math.round(lat[Math.min(lat.length - 1, Math.floor(q * lat.length))]);
+results["POST /bids (storm: 400 bids, 20 concurrent)"] = { rps: Math.round(N / secs), p50_ms: pct(0.5), p99_ms: pct(0.99), errors: (codes[500] ?? 0) + (codes[0] ?? 0), status_counts: codes, note: "200 = accepted, 409 = ladder rule (price too low at that moment)" };
 
-// integrity after the storm: exactly one active bid per buyer, highest first, no duplicates
+// integrity after the storm: one active bid per buyer, the book top equals the highest accepted price, no server errors
 const bids = await j(`/listings/${listing}/bids`, undefined, farmer);
 const active = bids.filter((b) => b.status === "ACTIVE");
-const integrity = { total_bid_rows: bids.length, active_bids: active.length, one_active_per_buyer_term: new Set(active.map((b) => b.buyer_id + b.term)).size === active.length };
+const top = Math.max(...active.map((b) => Number(b.price)));
+const integrity = { total_bid_rows: bids.length, accepted_bids: accepted.length, active_bids: active.length,
+  one_active_per_buyer_term: new Set(active.map((b) => b.buyer_id + b.term)).size === active.length,
+  book_top_equals_highest_accepted: top === Math.max(...accepted), server_errors_500: codes[500] ?? 0 };
 fs.mkdirSync("../docs/evidence", { recursive: true });
 fs.writeFileSync("../docs/evidence/loadtest.json", JSON.stringify({ at: new Date().toISOString(), tool: "autocannon (20 connections, 8 s per endpoint)", results, integrity,
   note: "Single backend instance on a laptop CPU shared with other jobs; numbers show behaviour under load, not production capacity. 409 ladder rejections during the bid storm are expected." }, null, 1));

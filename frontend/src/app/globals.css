@@ -90,3 +90,7 @@ html:not([data-script="Latin"]) h1, html:not([data-script="Latin"]) h2, html:not
 
 /* count drawn by CSS so it is not a text node (keeps the button's accessible name = its aria-label) */
 .badge-count::after { content: attr(data-count); }
+
+/* Long unbroken words in translated languages must wrap instead of widening the page */
+.grid > * { min-width: 0; }
+main :is(h1, h2, h3, p, li, dt, dd, label, td, th) { overflow-wrap: break-word; }

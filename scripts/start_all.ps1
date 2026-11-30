@@ -15,7 +15,7 @@ $env:DEMO_RELAX_LIMITS = "1"     # scripted E2E signs in hundreds of times from 
 $py = "$root\.venv\Scripts\python.exe"
 Start-Svc "$root\backend" "$py -m uvicorn app.main:app --port 8000" "api"
 Start-Svc "$root\frontend" "npx next start -p 3000" "web"
-Start-Svc "$root\tts" "$py -m uvicorn service:app --port 8001" "tts"
+Start-Svc "$root\tts" "$root\.tools\translate\venv\Scripts\python.exe -m uvicorn service:app --port 8001" "tts"
 Start-Svc "$root\forecast_service" "$root\.tools\translate\venv\Scripts\python.exe -m uvicorn service:app --port 8002" "chronos"
 Start-Sleep 25
 foreach ($u in "http://localhost:8000/api/health", "http://localhost:3000/login", "http://localhost:8001/health", "http://localhost:8002/health") {

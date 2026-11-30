@@ -22,7 +22,7 @@ MARKETS = {  # name: (state, lat, lon)
 }
 CROPS = {  # base Rs/quintal, seasonal amplitude fraction, noise fraction, peak week-of-year, base weekly arrivals (qtl)
     "Rice": (2400, 0.05, 0.012, 20, 900), "Wheat": (2500, 0.04, 0.010, 18, 700),
-    "Tomato": (1800, 0.35, 0.09, 24, 1500), "Onion": (1600, 0.30, 0.07, 44, 1800),
+    "Tomato": (2100, 0.22, 0.05, 24, 1500), "Onion": (1700, 0.20, 0.04, 44, 1800),
     "Cotton": (7000, 0.06, 0.015, 8, 500), "Sugarcane": (340, 0.03, 0.006, 10, 4000),
 }
 
@@ -40,7 +40,7 @@ def seed_synthetic(db: Session, weeks: int = 104, seed: int = 7):
                 d = end - timedelta(weeks=weeks - 1 - w)
                 woy = d.isocalendar().week
                 season = amp * np.cos(2 * np.pi * (woy - peak) / 52)
-                drift = 0.85 * drift + rng.normal(0, noise)  # autocorrelated shocks (so history is informative)
+                drift = float(np.clip(0.85 * drift + rng.normal(0, noise), -0.2, 0.2))  # autocorrelated shocks (so history is informative)
                 price = base * offset * (1 + season + drift)
                 arrivals = arr * (1 - 0.6 * season) * (1 + rng.normal(0, 0.12))
                 db.add(MarketPrice(crop=crop, market=m, state=state, date=d, modal_price=Decimal(str(round(price, 2))),

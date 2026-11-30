@@ -14,6 +14,7 @@ from .routes_admin import router as admin_router
 from .routes_market import router as market_router
 from .routes_upload import router as upload_router, UPLOAD_DIR
 from fastapi.staticfiles import StaticFiles
+from .routes_agent import router as agent_router
 from . import transactions
 
 
@@ -48,6 +49,7 @@ app.include_router(store_router, prefix="/api")
 app.include_router(admin_router, prefix="/api")
 app.include_router(market_router, prefix="/api")
 app.include_router(upload_router, prefix="/api")
+app.include_router(agent_router, prefix="/api")
 app.mount("/uploads", StaticFiles(directory=UPLOAD_DIR), name="uploads")
 
 

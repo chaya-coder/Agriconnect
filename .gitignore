@@ -10,3 +10,4 @@ uploads/
 e2e-report/
 test-results/
 playwright-report/
+data/raw/

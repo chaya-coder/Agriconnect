@@ -52,7 +52,7 @@ for (const viewport of [{ width: 1280, height: 800, name: "desktop" }, { width: 
     await expect(w.getByText("Sandbox payment")).toBeVisible();
     await w.getByRole("button", { name: /^Pay .*sandbox/ }).click();
     await expect(w.getByText("Payment successful")).toBeVisible();
-    await expect(w.getByText(/TOPUP-/)).toBeVisible();
+    await expect(w.getByRole("dialog").getByText(/TOPUP-/)).toBeVisible();
     await w.getByRole("button", { name: "Done" }).click();
     await expect(w.getByText("Added funds")).toBeVisible();
 

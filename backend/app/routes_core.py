@@ -464,27 +464,29 @@ def mark_read(u: User = Depends(current_user), db: Session = Depends(get_db)):
 # ---------------- websocket (events carry seq; client refetches on reconnect) ----------------
 @router.websocket("/ws")
 async def ws_endpoint(ws: WebSocket, token: str, listing: int | None = None):
+    # Authenticate, then RELEASE the DB connection immediately: a socket must never hold a pooled connection
+    # (or an open transaction) for its whole lifetime.
     db = SessionLocal()
     try:
         try:
-            user = user_from_token(db, token)
+            user_id = user_from_token(db, token).id
         except HTTPException:
             await ws.close(code=4401)
             return
-        await ws.accept()
-        rooms = [f"user:{user.id}"]
-        if listing:
-            rooms.append(f"listing:{listing}")
-        for r in rooms:
-            await hub.join(r, ws)
-        await ws.send_json({"type": "hello", "rooms": rooms})
-        try:
-            while True:
-                await ws.receive_text()
-        except WebSocketDisconnect:
-            pass
-        finally:
-            for r in rooms:
-                hub.leave(r, ws)
     finally:
         db.close()
+    await ws.accept()
+    rooms = [f"user:{user_id}"]
+    if listing:
+        rooms.append(f"listing:{listing}")
+    for r in rooms:
+        await hub.join(r, ws)
+    await ws.send_json({"type": "hello", "rooms": rooms})
+    try:
+        while True:
+            await ws.receive_text()
+    except WebSocketDisconnect:
+        pass
+    finally:
+        for r in rooms:
+            hub.leave(r, ws)

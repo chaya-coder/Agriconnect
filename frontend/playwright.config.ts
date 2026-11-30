@@ -10,5 +10,5 @@ export default defineConfig({
   workers: 1,               // tests share one database and reset it
   retries: 0,               // no retries: flaky tests must be fixed, not hidden
   reporter: [["list"], ["html", { outputFolder: "e2e-report", open: "never" }]],
-  use: { baseURL: "http://localhost:3000", channel: "chrome", trace: "retain-on-failure", screenshot: "only-on-failure" },
+  use: { actionTimeout: 10_000, navigationTimeout: 30_000, baseURL: "http://localhost:3000", channel: "chrome", trace: "retain-on-failure", screenshot: "only-on-failure" },
 });

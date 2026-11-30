@@ -28,6 +28,21 @@ It is always labelled an **estimate**, never guaranteed income.
 | M9 Buyer wallet | Sandbox top-up with HMAC-signed callbacks (duplicates ignored), balance, history, receipts, refunds, low-balance alerts; optional until payment |
 | Admin | Verify/suspend users, hide listings, void bids (with reason), cancel/refund transactions, audit log, points rules |
 
+## Screenshots
+All captured from a seeded demo database (`docs/screenshots/`, regenerate with `cd frontend && npx playwright test -c playwright.screens.config.ts`).
+
+| | |
+|---|---|
+| ![Landing](docs/screenshots/01-landing.png) **Landing** | ![Farmer dashboard](docs/screenshots/03-farmer-dashboard.png) **Farmer dashboard with insight charts** |
+| ![Live bidding and FairDeal](docs/screenshots/05-live-bidding-fairdeal.png) **Live bidding + FairDeal** | ![Order book and chart](docs/screenshots/05b-order-book-chart.png) **Order book + bid chart** |
+| ![Buyer wallet](docs/screenshots/12-buyer-wallet.png) **Buyer wallet (sandbox)** | ![Market intelligence](docs/screenshots/09-market-intelligence.png) **Market intelligence + forecast vs baseline** |
+| ![KrishiSathi agent](docs/screenshots/10-agent.png) **KrishiSathi agent** | ![Store](docs/screenshots/08-store.png) **Farm store with company offers** |
+| ![Admin overview](docs/screenshots/14-admin-overview.png) **Admin overview** | ![Company](docs/screenshots/15-company.png) **Company interface** |
+| ![Kannada](docs/screenshots/16-kannada-dashboard.png) **Kannada** | ![Urdu RTL](docs/screenshots/17-urdu-rtl-dashboard.png) **Urdu (right-to-left)** |
+| ![Mobile dashboard](docs/screenshots/18-mobile-360-dashboard.png) **360 px mobile** | ![Mobile bidding](docs/screenshots/19-mobile-360-bidding.png) **360 px bidding** |
+
+Also: `docs/TEST_REPORT.html` (test, forecast, language, accessibility and load charts) and `docs/DEMO_SCRIPT.md`.
+
 ## What is simulated or demo (honest list)
 - **OTP**: simulated — no SMS is sent; the code is shown on screen and labelled.
 - **Payments**: an in-app **sandbox** simulator signs and verifies callbacks like a gateway would. There is **no real payment gateway**.

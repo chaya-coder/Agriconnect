@@ -93,4 +93,4 @@ html:not([data-script="Latin"]) h1, html:not([data-script="Latin"]) h2, html:not
 
 /* Long unbroken words in translated languages must wrap instead of widening the page */
 .grid > * { min-width: 0; }
-main :is(h1, h2, h3, p, li, dt, dd, label, td, th) { overflow-wrap: break-word; }
+main :is(h1, h2, h3, p, li, dt, dd, label, td, th) { overflow-wrap: anywhere; }

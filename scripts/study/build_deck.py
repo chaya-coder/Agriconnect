@@ -109,6 +109,22 @@ def pic(slide, name, x, y, w=None, h=None):
     return slide.shapes.add_picture(str(p), Inches(x), Inches(y), **kw)
 
 
+
+SHOTS = ROOT / "docs" / "screenshots"
+
+
+def shot(slide, name, x, y, w, caption=None):
+    """A real screenshot of the running app, with a thin border and a caption underneath."""
+    f = SHOTS / f"{name}.png"
+    if not f.exists():
+        raise SystemExit(f"missing screenshot {f}")
+    pc = slide.shapes.add_picture(str(f), Inches(x), Inches(y), width=Inches(w))
+    pc.line.color.rgb = C("#CFC8B4"); pc.line.width = Pt(1.25)
+    if caption:
+        tx(slide, x, y + pc.height / 914400 + 0.05, w, 0.4, caption, 14, True, FOREST)
+    return pc
+
+
 def new(title, notes, dark=False):
     s = prs.slides.add_slide(BLANK)
     N[0] += 1
@@ -186,6 +202,28 @@ def build():
     pic(s, "agent", 0.5, 1.5, w=7.6)
     pic(s, "cov", 8.2, 1.6, w=4.8)
     badge(s, 0.7, 5.6, 4.5, "22 languages + English"); badge(s, 5.4, 5.6, 4.2, "Machine-translated · unreviewed", LEAF, FOREST)
+    # 9b real screenshots (the running app)
+    s = new("See it working: the farmer's side", "Real screenshots of the running app, with the demo data. The farmer's dashboard shows insight charts; the live bidding room ranks every bid by what the farmer keeps after transport.")
+    shot(s, "03-farmer-dashboard", 0.7, 1.45, 5.9, "Farmer dashboard: insights, points, live lots")
+    shot(s, "05-live-bidding-fairdeal", 6.9, 1.45, 5.9, "Live bidding room with FairDeal ranking")
+    badge(s, 0.7, 6.3, 6.0, "Real screenshots · demo data", LEAF, FOREST)
+    s = new("See it working: WaitWise + PriceNet", "On a live lot the farmer sees whether to accept now or wait, with spoilage and rain risk. PriceNet shows its forecast range, and says plainly when it does not beat the naive baseline.")
+    shot(s, "20-waitwise", 0.7, 1.45, 5.9, "WaitWise: accept now or wait (labelled Estimate)")
+    shot(s, "21-pricenet", 6.9, 1.45, 5.9, "PriceNet: forecast range vs baseline")
+    badge(s, 0.7, 6.3, 6.0, "Forecast · estimate, not guaranteed", LEAF, FOREST)
+    s = new("See it working: TrustShield + KrishiPool", "The admin sees a risk queue with plain reasons, and a flag is a signal, not an accusation. KrishiPool lets farmers pool into one truckload lot, with each member's share shown.")
+    shot(s, "22-trustshield-admin", 0.7, 1.45, 5.9, "TrustShield: explained risk queue for the admin")
+    shot(s, "24-krishipool", 6.9, 1.45, 5.9, "KrishiPool: one truckload lot, shares per farmer")
+    badge(s, 0.7, 6.3, 6.0, "Flags are signals, never accusations", LEAF, FOREST)
+    s = new("See it working: buyer and admin", "The buyer's bid form and the admin overview with the audit trail.")
+    shot(s, "13-buyer-bid-form", 0.7, 1.45, 5.9, "Buyer bid form")
+    shot(s, "14-admin-overview", 6.9, 1.45, 5.9, "Admin overview and audit")
+    badge(s, 0.7, 6.3, 6.0, "Sandbox wallet · simulated OTP", LEAF, FOREST)
+    s = new("See it working: any language, any phone", "The interface in Kannada and in right-to-left Urdu, and the bidding room on a 360 pixel phone. Translations are machine-made and labelled unreviewed.")
+    shot(s, "16-kannada-dashboard", 0.7, 1.45, 4.0, "Kannada")
+    shot(s, "17-urdu-rtl-dashboard", 4.9, 1.45, 4.0, "Urdu (right-to-left)")
+    shot(s, "19-mobile-360-bidding", 9.5, 1.3, 2.3, "360 px phone")
+    badge(s, 0.7, 6.3, 6.0, "22 languages · machine-translated, unreviewed", LEAF, FOREST)
     # 10 architecture
     s = new("Architecture in five layers", "A modular monolith: one backend, one database, one web client, plus free local AI services for translation, Kannada voice and forecasting. Simple to run and easy to test.")
     pic(s, "layers", 2.4, 1.4, h=5.4)

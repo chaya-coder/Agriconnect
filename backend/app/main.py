@@ -85,7 +85,8 @@ async def db_input_error(request, exc: DBAPIError):
     if isinstance(exc, (DataError,)):
         return JSONResponse({"detail": "A value is out of the allowed range"}, status_code=422)
     raise exc
-app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
+_ORIGINS = ["http://localhost:3000", "http://127.0.0.1:3000"] + [o.strip() for o in os.getenv("CORS_ORIGINS", "").split(",") if o.strip()]      # extra origins (e.g. the Vercel site) are opt-in via env
+app.add_middleware(CORSMiddleware, allow_origins=_ORIGINS,
                    allow_methods=["*"], allow_headers=["*"], allow_credentials=True)
 app.include_router(core_router, prefix="/api")
 app.include_router(wallet_router, prefix="/api")

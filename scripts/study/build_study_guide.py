@@ -623,7 +623,27 @@ def build():
         ["Shill / fake bids", "Verified buyers only; no withdrawals; revision history; admin void with reason; blind order book hides rival names (TrustShield adds ML detection next)"], ["Prompt injection / AI misuse", "Agent cannot write without a signed on-screen confirmation; user-bound, expiring token; untrusted text never executed"],
         ["Injection (SQL/XSS)", "Parameterised ORM queries; React escapes output; Pydantic validates input; image upload checks size and magic bytes"], ["Secrets in the repo", "Secret scan over history; .env ignored; production refuses default dev secrets"], ["Abuse", "Login throttle, OTP limits, input size limits"],
         ["Dev tools leaking to production", "Reset and profile-switch endpoints return 404 unless ALLOW_DEV_RESET=1"]], widths=["30%", "70%"]))
-    parts.append(callout("warn", "A deeper adversarial pass (‘try to break it’) is part of the final audit; its findings and fixes are reported separately."))
+    parts.append(h2("The independent red-team audit: 16 findings, all fixed"))
+    parts.append(p("After the features were built, one fresh reviewer who knew nothing about the build tried to break the running system and read the code. It found 16 real problems. Each was fixed and is pinned by an automated test (26 security tests in <code>test_security.py</code>). Full table: <code>docs/SECURITY_AUDIT.md</code>."))
+    parts.append(table(["#", "Severity", "What was wrong", "How it was fixed"], [
+        ["1", "Critical", "Published default JWT / payment secrets let anyone forge an admin token or a payment callback", "No built-in secrets: production must set strong ones (fails closed), otherwise a random secret is generated per machine"],
+        ["2", "High", "OTP code returned in the API response", "Shown only when the demo flag is explicitly set"],
+        ["3", "High", "Demo reset / login-as callable by any web page", "Needs a custom header a browser page cannot send cross-site; demo-looking accounts cannot be self-registered"],
+        ["4", "High", "docker-compose exposed PostgreSQL without a password", "Password required, bound to localhost"],
+        ["5", "Medium", "Wash trading farmed points; sandbox top-ups unlimited", "Per-sale and per-pair daily points caps; top-up limits"],
+        ["6", "Medium", "Dust and absurd-price bids", "Minimum quantity, price capped at 10x expected"],
+        ["7", "Medium", "Pool radius bypassed by editing location; inflated quantities", "Location locked while pooled; quantity cap"],
+        ["8", "Medium", "Forecast endpoint a CPU denial-of-service", "Concurrency cap, single-flight, per-user rate limit"],
+        ["9", "Medium", "18 inputs caused HTTP 500; no body-size limit", "Bounds on every field, 2 MB cap, clean 422 errors"],
+        ["10", "Medium", "Agent confirm token replayable", "Single-use token stored in the database; draft re-validated"],
+        ["11", "Medium", "WebSocket rooms open to anyone; bids revealed the buyer", "Rooms limited to owner, admin, verified buyers; buyer hidden"],
+        ["12", "Medium", "OTP cooldown raceable; phone squatting", "Per-number lock, per-IP limit"],
+        ["13", "Medium", "No login lockout; timing revealed accounts; weak passwords", "Throttling, constant-time dummy hash, password policy"],
+        ["14", "Low", "Anonymous users saw drafts and exact farm coordinates; trust scores enumerable", "Live lots only, coarse location, trust visible to counterparties only"],
+        ["15", "Low", "No security headers / CSP; uploads open to all roles", "CSP and headers on API and web; uploads restricted and sandboxed"],
+        ["16", "Info", "Sandbox endpoints ungated; unpinned dependencies", "SANDBOX_PAYMENTS switch; versions recorded in requirements.lock.txt"]], widths=["5%", "11%", "46%", "38%"]))
+    parts.append(callout("warn", "<b>Residual risks, stated honestly:</b> the sign-in token lives in browser storage for 7 days with no revocation (an httpOnly cookie would be stronger); the rate limiter is per process; the WebSocket token travels in the query string; collusion between a farmer and a buyer still needs KYC in production."))
+    parts.append(callout("remember", "<b>Say this in the viva:</b> 16 findings by an independent reviewer, 16 fixed, each with a regression test. Together with the functional bugs the final count is 32 product bugs found and fixed, 0 open."))
     parts.append("</section>")
 
     # ---------------------------------------------------------------- honest limits
@@ -687,6 +707,9 @@ def build():
           ("How is the system tested?", "Rules first (pytest on real PostgreSQL), then browser end-to-end flows, accessibility scans, load and security checks."), ("Does it work on a phone?", "Yes: designed for 360 px, large touch targets, keyboard accessible; tested at 360 px."),
           ("All 22 languages?", "All are selectable. 19 are machine-translated (unreviewed); Bodo, Dogri and Konkani have no free model and show a labelled Hindi fallback; voice coverage depends on the browser."), ("What would you do with more time?", "Real SMS and escrow, KYC, real data feeds, native-reviewed translations, DemandBoard and PassportQR."),
           ("What is the business model?", "Farmers stay free. Possible revenue: a small buyer-side fee, company-sponsored offers, premium analytics for wholesalers. A proposal, not validated revenue."), ("What are the biggest risks?", "Collusion needs KYC in production; quality is farmer-declared; machine translations need review; forecasts are uncertain.")]
+    qa += [("Did anyone try to hack it?", "Yes. An independent reviewer with no knowledge of the build attacked the running system and read the code: 16 findings (1 critical, 3 high, 9 medium, 2 low, 1 info). All were fixed and each has a regression test. The report says what is still a residual risk."),
+           ("What was the most serious security hole?", "Published default secrets: anyone could forge an admin login or a payment callback. Now there are no built-in secrets: production refuses to start without strong ones and development generates a random one per machine."),
+           ("Why are some limits relaxed in the demo?", "Automated tests sign in hundreds of times from one address and would trip the real limits. A switch, set only by the demo start script, relaxes them; production keeps the strict limits.")]
     for i, (q, a) in enumerate(qa, 1):
         parts.append(f'<div class="qa"><div class="q">Q{i}. {esc(q)}</div><div class="a">{a}</div></div>')
     parts.append("</section>")

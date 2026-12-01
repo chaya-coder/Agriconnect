@@ -86,7 +86,7 @@ def d_layers():
               ("API  (FastAPI · Pydantic · JWT)", AMBER_L, AMBER, ["REST /api/*", "WebSocket /ws", "Role + owner checks", "Input validation"]),
               ("SERVICES  (plain Python modules)", BLUE_L, BLUE, ["bidding.py", "transactions.py", "wallet/points ledgers", "fairdeal · forecast · agent"]),
               ("DATABASE  (PostgreSQL 16)", RED_L, RED, ["16 tables", "row locks", "partial unique indexes", "append-only ledgers"]),
-              ("LOCAL FREE AI  (optional services)", "#efe9fb", "#5b3fa0", ["NLLB-200 translation", "MMS-TTS Kannada voice", "Chronos-Bolt (planned)", "Ollama LLM (optional)"])]
+              ("LOCAL FREE AI  (optional services)", "#efe9fb", "#5b3fa0", ["NLLB-200 translation", "MMS-TTS Kannada voice", "Chronos-Bolt Tiny (forecast service)", "Ollama LLM (optional)"])]
     y = 6
     for title, fill, stroke, items in layers:
         b += f'<rect x="4" y="{y}" width="672" height="58" rx="9" fill="{fill}" stroke="{stroke}" stroke-width="1.4"/>' + text(14, y + 17, title, 11, "start", INK, "700")
@@ -224,7 +224,7 @@ def d_pool():
 
 def d_roadmap():
     items = [("Built & tested", GREEN, ["Bidding + FairDeal", "Wallet + points", "Store + company", "Agent + 23 languages", "Market + forecast", "Admin + audit", "Reports + OTP"]),
-             ("Building next", AMBER, ["PriceNet ensemble", "WaitWise advisor", "TrustShield", "KrishiPool"]),
+             ("New features (built)", GREEN, ["PriceNet ensemble", "WaitWise advisor", "TrustShield", "KrishiPool"]),
              ("Roadmap", BLUE, ["DemandBoard", "PassportQR", "Mandi Pulse map", "Real SMS + escrow"])]
     b = ""
     for i, (t, col, its) in enumerate(items):
@@ -236,7 +236,7 @@ def d_roadmap():
 
 
 def d_waitwise_card():
-    b = box(6, 6, 668, 30, "WaitWise decision card  (ILLUSTRATION of the planned screen — numbers are examples)", GREEN, GREEN, 11, "700", tcolor="#fff")
+    b = box(6, 6, 668, 30, "WaitWise decision card  (ILLUSTRATION of the screen — numbers are examples)", GREEN, GREEN, 11, "700", tcolor="#fff")
     b += box(6, 46, 214, 150, "ACCEPT NOW", GREEN_XL, GREEN, 12, "700")
     b += text(113, 92, "₹2,240 / qtl", 18, "middle", GREEN, "700") + text(113, 112, "you keep (FairDeal net)", 10, "middle", MUTED)
     b += text(113, 140, "certain · money in 24 h", 10, "middle", INK) + text(113, 158, "no spoilage risk", 10, "middle", INK)
@@ -250,7 +250,7 @@ def d_waitwise_card():
 
 
 def d_trust_card():
-    b = box(6, 6, 668, 30, "TrustShield risk card  (ILLUSTRATION of the planned admin view — numbers are examples)", GREEN, GREEN, 11, "700", tcolor="#fff")
+    b = box(6, 6, 668, 30, "TrustShield risk card  (ILLUSTRATION of the admin view — numbers are examples)", GREEN, GREEN, 11, "700", tcolor="#fff")
     for i, (nm, score, col, fill, reasons) in enumerate([("Buyer A", 12, GREEN, GREEN_XL, ["bids across 8 different sellers", "wins 4 of 9 lots it bids on", "bids at normal times"]),
                                                           ("Buyer B", 78, RED, RED_L, ["bids on 9 of 10 lots of ONE seller", "raises its own bid 5 times in a row", "goes silent in the last 10% of the auction", "wins 0 of 11 lots"])]):
         x = 6 + i * 340
@@ -282,7 +282,7 @@ def build():
 <p class="cv-sub">What we are building, how it works, and why — end to end</p>
 <div class="cv-box"><p><b>An intelligent farmer-to-market direct trading and bidding platform</b></p>
 <p>Live stock-market-style bidding · FairDeal net-income engine · multilingual voice agent · prepaid wallet · rewards · equipment store · market intelligence · admin &amp; reports</p></div>
-<div class="cv-meta"><p>Covers the system that is built <b>and</b> the features being built next (PriceNet ensemble, WaitWise, TrustShield, KrishiPool)</p>
+<div class="cv-meta"><p>Covers the whole built system, including the new features (PriceNet ensemble, WaitWise, TrustShield, KrishiPool) and the security audit</p>
 <p>Generated {datetime.now().strftime("%d %B %Y")} · All numbers in this guide come from the project's own code and test evidence</p>
 <p class="cv-note">Repository: github.com/chaya-coder/Agriconnect</p></div></section>''')
     parts.append("@@TOC@@")
@@ -304,12 +304,12 @@ def build():
 
     # ---------------------------------------------------------------- winning features (front of the guide)
     parts.append(chapter("The winning features at a glance"))
-    parts.append(p("If a judge gives you two minutes, these are the ideas to lead with. Each one answers a question a farmer or buyer actually has, and each is backed by tests or a tested design. <b>Status</b> says plainly whether it is built (✔) or being built now (◐)."))
+    parts.append(p("If a judge gives you two minutes, these are the ideas to lead with. Each one answers a question a farmer or buyer actually has, and each is backed by tests or a tested design. <b>Status</b> says plainly whether it is built (✔). All six are built and tested; measured results are on each feature page."))
     parts.append(table(["#", "Feature", "The question it answers", "How it works in one line", "Status"], [
         ["1", "<b>FairDeal</b>", "“Which bid leaves <i>me</i> the most money?”", "Net = price × qty − transport − handling; ranks by what the farmer keeps and flags price reversals", "✔ built, tested"],
-        ["2", "<b>WaitWise + PriceNet</b>", "“Should I accept this bid or wait?”", "Our own 4-algorithm price-range model + spoilage + rain risk + bid momentum → accept / wait / sell 60% now", "◐ building"],
-        ["3", "<b>TrustShield</b>", "“Is this bid real? Can I trust this buyer?”", "4 detectors vote on shill-bidding patterns; admin gets explained risk scores; users earn trust scores", "◐ building"],
-        ["4", "<b>KrishiPool</b>", "“I only have 600 kg — can I still get a bulk-buyer price?”", "Nearby farmers pool lots into one truckload bid; proceeds split by quantity × grade; transport shared", "◐ building"],
+        ["2", "<b>WaitWise + PriceNet</b>", "“Should I accept this bid or wait?”", "Our own 4-algorithm price-range model + spoilage + rain risk + bid momentum → accept / wait / sell 60% now", "✔ built, tested"],
+        ["3", "<b>TrustShield</b>", "“Is this bid real? Can I trust this buyer?”", "4 detectors vote on shill-bidding patterns; admin gets explained risk scores; users earn trust scores", "✔ built, tested"],
+        ["4", "<b>KrishiPool</b>", "“I only have 600 kg — can I still get a bulk-buyer price?”", "Nearby farmers pool lots into one truckload bid; proceeds split by quantity × grade; transport shared", "✔ built, tested"],
         ["5", "<b>KrishiSathi voice agent</b>", "“Explain this to me in my language.”", "Speech or text in 23 languages → typed backend tools → answer with numbers kept exact; never acts without a confirm tap", "✔ built, tested"],
         ["6", "<b>Integrity engine</b>", "“Can two people win the same bid? Can money vanish?”", "Row locks, unique indexes, append-only ledgers, signed callbacks, idempotency keys — proved by concurrency tests", "✔ built, tested"]], widths=["4%", "17%", "25%", "42%", "12%"]))
     parts.append(callout("remember", "<b>The story in one breath:</b> live bidding finds the price → <b>FairDeal</b> shows what each bid really leaves → <b>WaitWise</b> says accept or wait → <b>KrishiPool</b> gives small farmers truck-scale power → <b>TrustShield</b> makes both sides trust the deal → <b>KrishiSathi</b> explains it all in their own language. Not just <i>who pays most</i>, but the <i>best decision, for both sides, with proof</i>."))
@@ -330,38 +330,40 @@ def build():
     parts.append("</section>")
 
     # ---- spread 2: WaitWise + PriceNet
-    parts.append(f'<section class="chapter"><div class="chno">WINNING FEATURE 2 · ◐ BEING BUILT</div><h1 id="w2">WaitWise + PriceNet — accept now or wait?</h1>')
+    parts.append(f'<section class="chapter"><div class="chno">WINNING FEATURE 2 · ✔ BUILT</div><h1 id="w2">WaitWise + PriceNet — accept now or wait?</h1>')
     TOC.append((2, "w2", "WaitWise + PriceNet — accept now or wait?"))
     parts.append(callout("remember", "<b>30-second pitch:</b> The hardest moment for a farmer is a bid on the table and a perishable crop in the shed. WaitWise compares <i>accept now</i> with <i>wait a few days</i> using our own price-range model, spoilage and the rain forecast — and says what to do, with honest uncertainty."))
     parts.append(h3("How it functions"))
-    parts.append(ol(["<b>PriceNet</b> (our own model) forecasts the price <i>range</i> for the next days. Four different algorithms predict independently: seasonal-naive/ETS, Ridge, gradient boosting, and Chronos-Bolt (a pretrained time-series model).", "A <b>meta-learner</b> learns, from past out-of-sample errors, how much to trust each algorithm for each crop (stacking). <b>Conformal prediction</b> turns past errors into a P10–P50–P90 range.",
+    parts.append(ol(["<b>PriceNet</b> (our own model) forecasts the price <i>range</i> for the next days. Different algorithms predict independently: persistence, damped ETS, Ridge, gradient boosting, and Chronos-Bolt Tiny (a pretrained time-series model run as a separate local service).", "A <b>meta-learner</b> (non-negative least squares, shrunk halfway towards equal weights so it cannot over-fit) learns from past out-of-sample errors how much to trust each algorithm for each crop. A <b>persistence</b> member (“same as last week”) is included because it is hard to beat. <b>Conformal prediction</b> turns past errors into a P10–P50–P90 range.",
                      "<b>WaitWise</b> converts each day of waiting into expected money: forecast price × (1 − spoilage) − storage, adjusted for <b>rain risk</b> from the free Open-Meteo forecast and for how quickly good bids have been arriving.", "A farmer <b>urgency</b> slider (“I need cash”) shifts the advice; risk-averse sellers are told to <b>sell in pieces</b> (e.g. 60% now).", "Output: <i>accept now</i>, <i>wait N days</i> or <i>sell part now</i>, with the expected gain, the range and the chance that waiting beats today's best bid."]))
     parts.append(fig(d_pricenet(), "PriceNet: four algorithms → learned weights → honest range → WaitWise."))
-    parts.append(fig(d_waitwise_card(), "What the farmer will see (illustration; real numbers come from the model)."))
+    parts.append(fig(d_waitwise_card(), "What the farmer sees (illustration; real numbers come from the model)."))
+    parts.append(callout("remember", "<b>Measured on real data (historical Agmarknet 2012–2016, 8 crop/market series, time-ordered folds):</b> the ensemble beat the naive baseline in <b>6 of 8</b> series; mean MAE 34.27 vs 34.72 for naive (a small gain, honestly reported); the P10–P90 band covered <b>70%</b> of actual prices (nominal 80%, so the band is slightly narrow). Where the ensemble does not beat the baseline, the screen shows the baseline."))
     parts.append(h3("Why it wins"))
     parts.append(ul(["Selling is an irreversible decision under uncertainty — research frames it as optimal stopping and finds risk-averse sellers do better selling in pieces. Existing tools are grain-focused; we add perishability and weather.", "<b>Honesty built in:</b> evaluated with time-ordered validation against a naive baseline on real Agmarknet prices; if PriceNet does not win, the screen shows the baseline and says so.", "All free: Chronos-Bolt Tiny (Apache-2.0, ~35 MB, runs on CPU), Open-Meteo (no key), CEDA price history (open data)."]))
     parts.append("</section>")
 
     # ---- spread 3: TrustShield
-    parts.append(f'<section class="chapter"><div class="chno">WINNING FEATURE 3 · ◐ BEING BUILT</div><h1 id="w3">TrustShield — can we trust this bid and this buyer?</h1>')
+    parts.append(f'<section class="chapter"><div class="chno">WINNING FEATURE 3 · ✔ BUILT</div><h1 id="w3">TrustShield — can we trust this bid and this buyer?</h1>')
     TOC.append((2, "w3", "TrustShield — can we trust this bid and this buyer?"))
     parts.append(callout("remember", "<b>30-second pitch:</b> Shill bidding — fake bids that push the price up — is the most common and hardest auction fraud. TrustShield combines four detectors into one explainable risk score, so the admin sees <i>why</i> something looks suspicious and the farmer sees a simple badge."))
     parts.append(h3("How it functions"))
-    parts.append(ol(["From each buyer's bid history we compute features proven in research: <b>bidding ratio</b>, <b>early bidding</b>, <b>last-minute inactivity</b>, <b>successive self-outbidding</b>, <b>winning ratio</b> and <b>tendency to bid for one seller</b>.", "Four algorithms score each buyer: <b>Isolation Forest</b>, <b>One-Class SVM</b> and <b>Local Outlier Factor</b> (unsupervised: they find the unusual) plus a <b>gradient-boosting classifier trained on the public UCI Shill Bidding dataset</b> (6,321 labelled records).",
-                     "Their scores are rank-averaged into one <b>0–100 risk score</b>; the threshold is calibrated on the labelled data and we report precision and recall honestly.", "The admin sees a <b>risk queue</b> with plain reasons; the farmer sees a ‘bid integrity’ badge; the admin can void a bid with a recorded reason (already built).", "Separately, buyers and farmers earn a <b>Trust Score</b> from payment speed, ‘as described’ confirmations and cancellations."]))
+    parts.append(ol(["From each buyer's bid history we compute three features that the UCI dataset provides and research supports: <b>bidder tendency</b> (bids for one seller), <b>bidding ratio</b> and <b>successive outbidding</b> (bidding against oneself).", "Four algorithms score each buyer: <b>Isolation Forest</b>, <b>One-Class SVM</b> and <b>Local Outlier Factor</b> (unsupervised: they find the unusual) plus a <b>gradient-boosting classifier trained on the public UCI Shill Bidding dataset</b> (6,321 labelled records).",
+                     "Their scores are combined by a <b>logistic stacker</b> into one <b>0–100 risk score</b> (a plain average diluted the good detectors, so we learn the weights); the threshold is calibrated on held-out data and precision and recall are reported honestly. A flag needs at least 2 bids and always shows a reason.", "The admin sees a <b>risk queue</b> with plain reasons; the farmer sees a ‘bid integrity’ badge; the admin can void a bid with a recorded reason (already built).", "Separately, buyers and farmers earn a <b>Trust Score</b> from payment speed, ‘as described’ confirmations and cancellations."]))
     parts.append(fig(d_trustshield(), "TrustShield: four detectors vote."))
-    parts.append(fig(d_trust_card(), "What the admin will see (illustration)."))
+    parts.append(fig(d_trust_card(), "What the admin sees (illustration)."))
+    parts.append(callout("remember", "<b>Measured on the public UCI Shill Bidding dataset (6321 records, 807 auctions, held out by auction, 5 splits averaged):</b> the stacked ensemble reached ROC-AUC 0.993, precision 0.82 and recall 0.92; the gradient-boosting detector alone reached ROC-AUC 0.996. Our demo data is synthetic, so these numbers come from the UCI data, not from the demo. TrustShield <b>flags, never accuses</b>."))
     parts.append(h3("Why it wins"))
     parts.append(ul(["It turns the judge's classic question — “how do you stop shill bids?” — into working, explainable code.", "Different algorithms catch different patterns; voting is more robust than one detector.", "It <b>flags, never accuses</b>; real deployments still need KYC. Our demo data is synthetic, so accuracy claims rest on the UCI dataset."]))
     parts.append("</section>")
 
     # ---- spread 4: KrishiPool
-    parts.append(f'<section class="chapter"><div class="chno">WINNING FEATURE 4 · ◐ BEING BUILT</div><h1 id="w4">KrishiPool — small farmers, truckload power</h1>')
+    parts.append(f'<section class="chapter"><div class="chno">WINNING FEATURE 4 · ✔ BUILT</div><h1 id="w4">KrishiPool — small farmers, truckload power</h1>')
     TOC.append((2, "w4", "KrishiPool — small farmers, truckload power"))
     parts.append(callout("remember", "<b>30-second pitch:</b> Most farmers are small; most serious buyers want volume. KrishiPool lets nearby farmers with the same crop pool their lots into one truckload bid and splits the money fairly — no formal FPO registration needed."))
     parts.append(h3("How it functions"))
-    parts.append(ol(["The platform finds farmers with the <b>same crop</b>, <b>overlapping harvest dates</b> and lots within a few kilometres of each other.", "It suggests a pool (“3 farmers within 12 km: 2,200 kg = one truckload”). <b>Each farmer confirms on screen</b> — nobody is pooled silently.", "The pool becomes one live lot. Buyers see the total quantity and bid once.",
-                     "On acceptance the amount is split by <b>quantity × grade factor</b>; mixed grades use a grade-weighted split so a good lot is not dragged down. Transport is shared, so each member's FairDeal net is shown.", "Every member gets their own statement and points; the audit trail records the pool."]))
+    parts.append(ol(["A farmer opens a pool for a crop; nearby farmers with the <b>same crop</b> within <b>75 km</b> (straight-line estimate) can join. A pool needs <b>1,500 kg</b> (one truckload) before it can be listed.", "<b>Each farmer joins explicitly on screen</b> — nobody is pooled silently. The pooled lot uses the <b>lowest declared grade</b> and the <b>highest member minimum price</b>, so nobody is forced below their own floor.", "The pool becomes one live lot. Buyers see the total quantity and bid once.",
+                     "On acceptance the amount is split by <b>quantity × grade factor</b> (A 1.00, B 0.95, C 0.90) with largest-remainder rounding so the shares add up to the paisa. Transport is shared, so each member's FairDeal net is shown.", "Every member gets their own statement and points; the audit trail records the pool."]))
     parts.append(fig(d_pool(), "Three small lots become one truckload bid; proceeds are split by quantity × grade."))
     parts.append(h3("Why it wins"))
     parts.append(ul(["It solves a real structural problem: small lots cannot fill a truck. Evidence: in one Guntur chilli study FPO members got ~2% higher prices and ~39% higher income (two FPOs only — modest, not magic).", "Ad-hoc and instant, unlike a formal FPO.", "Honest limits: quality differences and disputes need rules; we use the lowest declared grade or a grade-weighted split."]))
@@ -419,7 +421,7 @@ def build():
         ["Idempotency key", "A unique key stored with a money action so repeating the same request cannot apply it twice."], ["Row lock", "SELECT … FOR UPDATE: other transactions wanting the same row wait. Used so two people cannot win the same bid."],
         ["Partial unique index", "A uniqueness rule that applies only to some rows (e.g. one ACCEPTED bid per listing)."], ["JWT", "A signed login token the browser sends with each request (valid 7 days)."], ["scrypt", "A slow password-hashing function used for buyer/company/admin passwords."],
         ["HMAC signature", "A keyed hash that proves a payment callback came from the simulator and was not altered."], ["WebSocket", "A persistent connection used to push live bid updates without reloading."], ["i18n", "Internationalisation: showing the interface in many languages. Keys are the English strings."],
-        ["NLLB-200", "Meta's open translation model we run locally to machine-translate the UI (labelled unreviewed)."], ["Conformal prediction", "A way to turn forecast errors into an honest range (planned for PriceNet)."], ["Stacking / ensemble", "Combining several models and learning how much to trust each (planned PriceNet and TrustShield)."],
+        ["NLLB-200", "Meta's open translation model we run locally to machine-translate the UI (labelled unreviewed)."], ["Conformal prediction", "A way to turn forecast errors into an honest range (used in PriceNet)."], ["Stacking / ensemble", "Combining several models and learning how much to trust each (used in PriceNet and TrustShield)."],
         ["Time-ordered validation", "Testing a forecast only on data that comes after the training period — never shuffled."], ["Baseline", "The simple model every ML model must beat (here: ‘last price carried forward’)."], ["Axe-core", "An automated accessibility checker (WCAG 2)."]], widths=["24%", "76%"]))
     parts.append("</section>")
 
@@ -435,12 +437,12 @@ def build():
         ["M5 Multilingual voice", "22 languages + English, voice in/out", "language menu, /agent", "frontend i18n + speech.ts, tts/service.py", "Built (limits in Ch. 9)"],
         ["M6 Rewards", "Points, redemption, loyalty credits not cash", "/rewards", "core.py points ledger", "Built"],
         ["M7 Equipment store", "Products, offers, compare ≤3, checkout, tracking, company UI", "/store /store/orders /company", "routes_store.py", "Built"],
-        ["M8 Market intelligence", "Prices, history, demand, forecast vs baseline", "/market", "routes_market.py, forecast.py", "Built (data is a labelled demo seed → real data planned)"],
+        ["M8 Market intelligence", "Prices, history, demand, forecast vs baseline", "/market", "routes_market.py, forecast.py", "Built (demo seed plus a real Agmarknet 2012–16 evaluation)"],
         ["M9 Buyer wallet", "Top-up (sandbox), history, receipts, refunds, signed callbacks", "/wallet", "routes_wallet.py, core.py ledger", "Built"],
         ["Admin", "Users, listings, bids, transactions, audit", "/admin", "routes_admin.py", "Built"],
         ["Reports", "Graphs on every dashboard, printable report", "dashboards, /reports", "routes_analytics.py", "Built"],
         ["Demo tools", "One-click profile switcher, rich demo dataset", "header button, /login", "routes_dev.py, demo_data.py", "Built (demo mode only)"],
-        ["PriceNet + WaitWise", "Own price-forecast ensemble; ‘accept now or wait?’", "bidding room, /market", "planned", "Next"], ["TrustShield", "Shill/collusion detection ensemble; trust scores", "admin, bidding room", "planned", "Next"], ["KrishiPool", "Pool nearby farmers into truckload bids", "listings", "planned", "Next"]],
+        ["PriceNet + WaitWise", "Own price-forecast ensemble; ‘accept now or wait?’", "bidding room, /market", "pricenet.py, waitwise.py", "Built"], ["TrustShield", "Shill/collusion detection ensemble; trust scores", "admin, bidding room", "trustshield.py", "Built"], ["KrishiPool", "Pool nearby farmers into truckload bids", "/pools", "pools.py, routes_pool.py", "Built"]],
         widths=["15%", "27%", "20%", "26%", "12%"]))
     parts.append(p("The thirteen deliverables map as: 1–2 → M1, M2; 3 → buyer dashboard + M9; 4 → M2; 5–6 → M3; 7 → M4; 8 → M5; 9 → M6; 10–11 → M7; 12 → M8; 13 → Admin."))
     parts.append("</section>")
@@ -574,7 +576,7 @@ def build():
                      "Compare with a <b>naive baseline</b> (last price carried forward) using MAE and RMSE.", "If the model does not beat the baseline on MAE, <b>show the baseline and say so</b>.", "Roll forward 4 weeks and draw an ~80% band from the validation error (grows with √horizon)."]))
     parts.append(fig(vbar("Model vs naive baseline — mean absolute error (₹/qtl, lower is better)", [m[0] for m in fm], [[m[1] for m in fm], [m[2] for m in fm]], ["Ridge model", "Naive baseline"], 660, 240,
                           note="Demo seed data, Bengaluru market. The model wins for volatile seasonal crops and loses for flat ones — and the screen says so."), "Honest forecasting: results on the demo data."))
-    parts.append(callout("warn", "The market data currently in the app is a <b>synthetic, labelled demo seed</b>. Real Agmarknet history (free, from CEDA) is being loaded so the planned ensemble can be evaluated on real prices."))
+    parts.append(callout("warn", "The market data currently in the app is a <b>synthetic, labelled demo seed</b>. PriceNet was evaluated separately on <b>real Agmarknet history (2012–2016, historical)</b>; the result is in the PriceNet section."))
     parts.append(callout("viva", "<i>“Isn't it bad that the model sometimes loses to the baseline?”</i> — No, it is the honest result. A forecast that cannot beat ‘tomorrow = today’ should not be trusted, and our screen shows the baseline in that case instead of pretending."))
     parts.append("</section>")
 
@@ -655,14 +657,14 @@ def build():
     parts.append("</section>")
 
     # ---------------------------------------------------------------- planned
-    parts.append(chapter("Features being built next", "D — WHAT COMES NEXT"))
-    parts.append(fig(d_roadmap(), "Status of every feature, built and planned."))
+    parts.append(chapter("The new features in detail (built and tested)", "D — NEW FEATURES"))
+    parts.append(fig(d_roadmap(), "Status of every feature: built, and what remains on the roadmap."))
     parts.append(h2("PriceNet: our own price-forecast ensemble"))
-    parts.append(p("<b>Use case.</b> A farmer with a perishable crop and a bid on the table needs a <i>range</i> of likely prices over the next days, not a single guess. Today's forecast is one Ridge model. We will build our own model by <b>stacking four different algorithms</b> and learning how much to trust each — which is usually more accurate and more robust than any one of them."))
+    parts.append(p("<b>Use case.</b> A farmer with a perishable crop and a bid on the table needs a <i>range</i> of likely prices over the next days, not a single guess. The original forecast was a single Ridge model. We built our own model by <b>stacking several different algorithms</b> and learning how much to trust each — which is usually more accurate and more robust than any one of them."))
     parts.append(fig(d_pricenet(), "PriceNet: four base models → a learned combination → an honest range → the WaitWise advisor."))
     parts.append(table(["Piece", "Role", "Why it helps"], [["Seasonal-naive / ETS", "Strong, simple baseline that captures seasonality", "Hard to beat on flat, stable crops"], ["Ridge (lags + season)", "Linear model on recent prices and week-of-year", "Fast, explainable (already built)"], ["HistGradientBoosting", "Non-linear model on the same features", "Captures regime changes and interactions"],
                                           ["Chronos-Bolt Tiny", "Pretrained time-series foundation model, zero-shot, probabilistic (Apache-2.0, ~35 MB, CPU)", "Brings knowledge from ~100 B observations; no training needed"], ["Meta-learner", "Non-negative weights learned from out-of-fold predictions (rolling origin)", "Learns which model to trust, per crop"], ["Conformal band", "Turns past errors into P10 / P50 / P90", "Honest, calibrated uncertainty"]], widths=["22%", "42%", "36%"]))
-    parts.append(p("<b>Evaluation (non-negotiable).</b> Rolling-origin validation on real Agmarknet history, horizon 1–4 weeks; report MAE, RMSE and range coverage against the naive baseline and against each single model. <b>If the ensemble does not win, the screen shows the baseline</b> — the same honesty rule as today."))
+    parts.append(p("<b>Evaluation (non-negotiable, done).</b> Rolling-origin validation on real Agmarknet history, in three disjoint folds (weights / calibration / evaluation), against the naive baseline and each single model. <b>If the ensemble does not win, the screen shows the baseline</b> — the same honesty rule as today."))
     parts.append(h2("WaitWise: ‘Accept now or wait?’"))
     parts.append(p("For each bid it compares <b>accept now</b> (FairDeal net) with <b>wait k days</b>: expected future price from PriceNet × (1 − spoilage over k days) − storage cost, adjusted for <b>rain risk</b> (free Open-Meteo forecast: precipitation probability), the live <b>bid momentum</b> (how fast good bids arrive) and a farmer <b>urgency</b> slider. Output: <i>“Accept now: ₹X. Wait 4 days: expected ₹Y (₹a–₹b), 38% chance it beats today's best bid. Suggestion: accept the best bid, or sell 60% now.”</i>"))
     parts.append(callout("why", "Selling is an irreversible decision under uncertainty — a classic optimal-stopping problem. Research on storage decisions shows risk-averse sellers do better selling in pieces. We add what grain studies lack for perishables: spoilage and weather. (Evidence: NABCONS/NABARD post-harvest loss ranges — tomato ~11–12%.)"))
@@ -674,11 +676,11 @@ def build():
     parts.append(h2("KrishiPool: neighbour pooling for truckload bids"))
     parts.append(fig(d_pool(), "Small lots become one truckload lot; a buyer bids once; proceeds are split fairly."))
     parts.append(p("Farmers with the same crop within a few kilometres and overlapping harvest dates are suggested a pool (‘3 farmers within 12 km: 2,200 kg unlocks a truckload bid’). Each member confirms on screen. Buyers bid on the pooled lot; on acceptance the amount is split by <b>quantity × grade factor</b>, transport cost is shared, and FairDeal shows each member's net. Evidence: collective selling lifted prices ~2% and income ~39% for Guntur chilli farmers in one study; critics warn that heterogeneous pools can underperform — so pools use the lowest declared grade or a grade-weighted split."))
-    parts.append(h2("Roadmap (not built tonight)"))
+    parts.append(h2("Roadmap (not built)"))
     parts.append(table(["Feature", "Idea"], [["DemandBoard", "Buyers post what they want; farmers are matched by crop, harvest date, distance and price; a wallet hold makes the commitment real (forward contracts, no loans)"], ["PassportQR", "Photo-based quality estimate (SigLIP, Apache-2.0) plus a tamper-evident QR passport per lot"], ["Mandi Pulse", "OpenStreetMap map coloured by net price after transport with weather"], ["Production hardening", "Real SMS gateway, escrow settlement, KYC, native-reviewed translations"]], widths=["22%", "78%"]))
     parts.append(h2("Free-only matrix"))
     parts.append(table(["Component", "Cost", "Access"], [["Chronos-Bolt Tiny", "Free (Apache-2.0)", "Hugging Face, no login"], ["Open-Meteo weather", "Free, no key (CC BY 4.0, 10k calls/day non-commercial)", "Public API"], ["UCI Shill Bidding data", "Free (CC BY 4.0)", "Public download"], ["CEDA Agmarknet prices", "Free government open data (cite source)", "Portal download"], ["NLLB-200, MMS-TTS", "Free (research licences)", "Hugging Face, no login"], ["Payments / SMS / paid LLMs", "<b>None used</b>", "—"]], widths=["30%", "45%", "25%"]))
-    parts.append(callout("warn", "These features are being developed on a separate branch; the tested, tagged stable build stays submittable. Nothing here is claimed as done until its own tests pass."))
+    parts.append(callout("warn", "PriceNet, WaitWise, TrustShield and KrishiPool are built and merged; the roadmap items above are <b>not</b> built. Each built feature has its own tests (13, 7 and 13 backend tests, plus browser tests) and a plain-language explainer in docs/explain/."))
     parts.append("</section>")
 
     # ---------------------------------------------------------------- run & demo

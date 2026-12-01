@@ -13,3 +13,5 @@ playwright-report/
 data/raw/
 backend/.dev_secrets.json
 .dev_secrets.json
+video/out/
+video/graphics/
